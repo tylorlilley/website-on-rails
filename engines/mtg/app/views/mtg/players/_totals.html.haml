@@ -1,0 +1,30 @@
+-# What the player's decks add up to, with a star for what includes estimates
+- estimated, matches, colors = estimated_totals, @decks.flat_map(&:match_decks).reject(&:bye?), Mtg::Deck.most_played_colors(@decks)
+#standings.facts
+  %dl
+    = fact "Events Attended", @total.drafts
+    = fact "First Played", short_date(@total.first_event.date)
+    = fact "Last Played", short_date(@total.last_event.date)
+  %dl
+    = fact "Total W-L-D", @total.record, estimated
+    = fact "Rank", @total.rank, estimated
+    = fact "League Points", @total.league_points
+  %dl
+    = fact "Events Won", @total.finishes(1)
+    = fact "Top Four Finishes", @total.finishes(4)
+    = fact "League Points per Event", number_with_precision(@total.points_per_draft, precision: 2)
+  %dl
+    = fact "Match Points", @total.match_points, estimated
+    = fact "Match Win %", percentage(Mtg::MatchDeck.match_win(matches)), estimated
+    = fact "Total Opponent Match Win %", percentage(average(@opponents.map(&:match_win))), estimated
+  %dl
+    = fact "Game Points", @total.game_points, estimated
+    = fact "Game Win %", percentage(Mtg::MatchDeck.game_win(matches)), estimated
+    = fact "Total Opponent Game Win %", percentage(average(@opponents.map(&:game_win))), estimated
+  %dl
+    = fact "Favorite #{"Color".pluralize(colors.to_s.size.clamp(1, 5))}", colors
+    = fact "Byes", @total.byes
+    = fact "Drops", @total.drops
+- if estimated.any?
+  %p#estimated
+    %small * The records of some drafts are incomplete, so this includes estimates.

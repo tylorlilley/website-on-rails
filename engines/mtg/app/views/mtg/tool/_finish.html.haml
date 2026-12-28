@@ -1,0 +1,12 @@
+%dialog#finishDialog{ "aria-labelledby": "finishTitle" }
+  = form_with url: mtg_standings_path, local: true, id: "saveForm" do
+    %h3#finishTitle Are you sure?
+    %p
+      This saves event
+      %span#finishNumber
+      to the standings and ends it for everyone.
+    = hidden_field_tag :csv
+    = hidden_field_tag :live
+    %p
+      = button_tag "Yes", name: nil, id: "saveBtn", class: "btn"
+      %button#saveNoBtn.btn.inverted{ type: "button", autofocus: true } No

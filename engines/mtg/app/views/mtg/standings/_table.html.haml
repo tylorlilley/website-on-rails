@@ -1,0 +1,17 @@
+.table-responsive
+  %table#standings.table.lined.sortable
+    = render "mtg/headings", sorted: "Rank", headings: ["Rank", "Name", "Drafts Attended", "League\nPoints\nPer Draft",
+      "League Points", "Match Points", "Game Points", "Byes", "Drops", "Last Played"]
+    %tbody
+      - @totals.each do |total|
+        %tr
+          %td= total.rank
+          %td.name= link_to total.player.name, total.player
+          %td.drafts= total.drafts
+          %td.league-points-per-draft= number_with_precision(total.points_per_draft, precision: 2)
+          %td= total.league_points
+          %td= total.match_points
+          %td.game-points= total.game_points
+          %td.byes= total.byes
+          %td.drops= total.drops
+          = render "mtg/last_event", event: total.last_event

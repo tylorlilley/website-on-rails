@@ -1,0 +1,15 @@
+%thead
+  %tr
+    - %w[Table Player Wins Player Wins Ties Result].each do |heading|
+      %th= heading
+%tbody
+  - matches.each.with_index(1) do |match, table|
+    - player, *opponents = match.match_decks # two players once shared a seat
+    %tr
+      %td= match.bye? ? "-" : table
+      %td= name_with_drop(player.player.name, player.dropped?)
+      %td= player.games_won
+      %td= match.bye? ? faded("BYE") : safe_join(opponents.map { |opponent| name_with_drop(opponent.player.name, opponent.dropped?) }, " & ")
+      %td= player.games_lost
+      %td= player.games_tied
+      %td= match.result

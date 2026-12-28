@@ -1,0 +1,36 @@
+-# One row for each opponent, then a hidden one with the matches against them.
+- if @matchups.any?
+  .table-responsive
+    %table#matchups.table.lined.sortable{ "data-grouped": true }
+      = render "mtg/headings", sorted: "Matches", headings: ["Player", "Matches", "W-L-D", "Match Win %", "Game Win %", "Last Played", "Match List"]
+      - @matchups.each do |matchup|
+        - list, last_match = "against-#{matchup.opponent.id}", matchup.last_match
+        %tbody
+          %tr
+            %td.name= link_to matchup.opponent.name, matchup.opponent
+            %td.played= matchup.matches.size
+            = render "mtg/record", record: matchup.record
+            %td{ "data-value": matchup.match_win }= percentage(matchup.match_win)
+            %td{ "data-value": matchup.game_win.to_s }= percentage(matchup.game_win) || "--"
+            = render "mtg/last_event", event: last_match.event, estimated: last_match.estimated_opponent?
+            %td{ "data-value": matchup.matches.size }
+              %button.btn{ "aria-expanded": "false", "aria-controls": list } View #{matchup.matches.size}
+          %tr{ id: list, hidden: true }
+            %td{ colspan: 7 }
+              - matchup.matches.each do |match|
+                %span.match
+                  = event_button(match.event)
+                  #{match.result} #{match.score}#{"*" if match.estimated?}
+  :javascript
+    $("#matchups").on("click", "[aria-controls]", event => {
+      const button = $(event.target), list = $("#" + button.attr("aria-controls")), open = list.prop("hidden");
+      list.prop("hidden", !open);
+      button.attr("aria-expanded", open).text(button.text().replace(/View|Hide/, open ? "Hide" : "View"));
+    });
+
+- estimated, multiplayer = @matchups.flat_map(&:matches).any?(&:estimated?), @decks.any? { |deck| deck.event.multiplayer? }
+- if estimated || multiplayer
+  %p#matchNotes
+    %small
+      = "* The records of that draft are incomplete, so the opponent or the score is an estimate." if estimated
+      = "Multiplayer matches are not included here." if multiplayer

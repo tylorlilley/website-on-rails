@@ -1,0 +1,16 @@
+-# One row for each season, then a darker one with its events. The dates and locations are the whole season's,
+-# even when some of its events are filtered out.
+- dates = Mtg::Event.seasons.to_h { |season, *range| [season, range.uniq] }
+- locations = Mtg::Event.season_locations
+#events.table-responsive
+  %table.table.lined
+    %tbody
+      - @events.group_by(&:season).each do |season, events|
+        %tr.season
+          %td
+            %h4= Mtg::Event.season_title(season)
+            %p.dates #{dates[season].map { |date| short_date(date) }.join(" - ")}#{"; at #{locations[season].to_sentence}" if locations[season]}
+        %tr
+          %td
+            - events.each do |event|
+              = event_button(event)

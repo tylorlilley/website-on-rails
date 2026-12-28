@@ -5,3 +5,7 @@ node_modules/
 app/instagram
 tylorlilley_github
 tylorlilley_github.pub
+
+# Don't track the databases on this computer, or exports of them
+db/*.sqlite3*
+*.dump

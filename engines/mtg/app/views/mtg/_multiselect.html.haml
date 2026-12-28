@@ -1,0 +1,13 @@
+-# One of the filters: a dropdown to tick any number of choices in, where none ticked means all of them.
+- choices, chosen = @filter.choices(name), @filter.chosen(name)
+- ticked = choices.to_h.values_at(*chosen).compact
+.field
+  %span{ id: "#{name}Label" } #{label}:
+  %details.multiselect{ id: name }
+    %summary.form-control{ "aria-labelledby": "#{name}Label #{name}Chosen" }
+      %span{ id: "#{name}Chosen" }= ticked.many? ? "#{ticked.size} selected" : ticked.first || "All"
+    .choices
+      - choices.each do |value, text|
+        %label
+          = check_box_tag "#{name}[]", value, chosen.include?(value), id: nil
+          %span= text

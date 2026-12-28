@@ -1,0 +1,15 @@
+= render layout: "mtg/page", locals: { page: "standings", heading: "MTG Draft Standings" } do
+  = render "mtg/filters", url: mtg_standings_path, button: "Show Standings"
+
+  %h3 Standings for #{pluralize(@events.size, "Included Event")}
+  - if @events.any?
+    = render "table"
+    - estimates = estimates_in(@events)
+    - if estimates.present?
+      %p#estimated
+        %small These standings include #{estimates}. The points of a whole season are exact.
+
+    %h3 Past Events Included
+    = render "events"
+  - else
+    %p No drafts match these filters.

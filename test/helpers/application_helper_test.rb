@@ -17,14 +17,15 @@ class ApplicationHelperTest < ActionView::TestCase
   end
 
   test "formated intro" do
-    assert_equal formated_intro("This is a test intro.", root_path), "<p>This is a test intro...#{link_to "(view more)", root_path}</p>"
-    assert_equal formated_intro("This is a test intro.\nIt has multiple lines.", root_path), "<p>This is a test intro...#{link_to "(view more)", root_path}</p>"
-    assert_equal formated_intro("This is a test intro!\nIt has multiple lines.", root_path), "<p>This is a test intro...#{link_to "(view more)", root_path}</p>"
-    assert_equal formated_intro("1", root_path), "<p>...#{link_to "(view more)", root_path}</p>"
+    link = link_to "(view more)", root_path
+    assert_equal formated_intro("%p\n  This is a test intro.\n", root_path).squish, "<p> This is a test intro... #{link} </p>"
+    assert_equal formated_intro("%p\n  This is a test intro!\n%p\n  It has two paragraphs.\n", root_path).squish, "<p> This is a test intro... #{link} </p>"
+    assert_equal formated_intro("%strong Not a paragraph\n%p\n  This is a test intro.\n", root_path).squish, "<p> This is a test intro... #{link} </p>"
+    assert_equal formated_intro("%p\n  This is a test intro.\n", nil).squish, "<p> This is a test intro... #{link_to "(view more)", "#"} </p>"
+    assert_equal formated_intro("No paragraphs", root_path), ""
     assert_equal formated_intro("\n", root_path), ""
     assert_equal formated_intro("", root_path), ""
     assert_equal formated_intro(nil, root_path), ""
-    assert_equal formated_intro("This is a test intro.", nil), "<p>This is a test intro...#{link_to "(view more)", "#"}</p>"
   end
 
   test "formated body" do

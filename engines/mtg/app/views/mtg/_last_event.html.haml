@@ -1,0 +1,7 @@
+-# The star takes no room, so that the dates and buttons line up with the ones that have none.
+- estimated ||= false
+%td.last-event{ "data-value": "#{event.date} #{event.number}" }
+  %span.date= short_date(event.date)
+  = event_button(event)
+  - if estimated
+    %span.star> *

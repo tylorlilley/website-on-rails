@@ -1,0 +1,16 @@
+= render layout: "mtg/page", locals: { page: "player", heading: @player.name, title: "#{@player.name} - MTG Drafts" } do
+  = render "mtg/filters", url: mtg_player_path(@player), button: "Show Results"
+
+  - if @total
+    %h3 Standings for #{@events.size == Mtg::Event.count ? "All Events" : pluralize(@events.size, "Included Event")}
+    = render "totals"
+
+    %h3 Attended #{pluralize(@total.drafts, "Event")}
+    = render "events"
+
+    %h3 Matches Against Each Player
+    = render "matchups"
+  - else
+    %p No drafts with #{@player.name} match these filters.
+
+  = render "mtg/steps", record: @player

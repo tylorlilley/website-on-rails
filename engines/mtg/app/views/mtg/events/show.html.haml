@@ -1,0 +1,24 @@
+= render layout: "mtg/page", locals: { page: "event", heading: @event.title } do
+  %p= formated_date(@event.date)
+
+  - winners = @event.decks.select { |deck| deck.place == 1 }
+  %h2.winner #{winners.many? ? "Tied for First" : "Winner"}: #{winners.map { |deck| deck.player.name }.join(", ")}
+  = render "options"
+
+  %h3 Final Standings
+  = render "standings"
+
+  - @event.rounds.each do |round|
+    %h3
+      Round #{round.number} of #{@event.rounds.size}
+      - if round.estimated
+        %sup *#{Mtg::Round::ESTIMATES.fetch(round.estimated, "Estimated")}
+    .table-responsive
+      %table.table.lined.round{ class: ("one-on-one" unless @event.multiplayer?) }
+        = render @event.multiplayer? ? "multiplayer_matches" : "matches", matches: round.matches
+
+  - if @event.decks.any? { |deck| deck.description.present? || deck.bye? || deck.dropped? }
+    %h3 Decks
+    = render "decks"
+
+  = render "mtg/steps", record: @event

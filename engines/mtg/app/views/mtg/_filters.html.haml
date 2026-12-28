@@ -1,0 +1,13 @@
+-# Chooses which events a page includes. `url` is the page, and `button` is the button's text.
+= form_with url: url, method: :get, local: true, id: "filters" do
+  .filters
+    = render "mtg/multiselect", label: "Season", name: :season
+    = render "mtg/multiselect", label: "Set", name: :set
+    = labeled "From", date_field_tag(:from, @filter.from, class: "form-control")
+    = labeled "To", date_field_tag(:to, @filter.to, class: "form-control")
+  .filters.options
+    - Mtg::Event::OPTIONS.each do |name, label|
+      = render "mtg/multiselect", label: label, name: name
+  %p
+    = button_tag button, name: nil, class: "btn"
+    = link_to "Clear Filters", url, class: "btn inverted"

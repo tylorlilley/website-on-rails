@@ -1,0 +1,4 @@
+-# Wins, losses and draws, such as "2-1-0". They sort by the most wins, then the fewest losses.
+- estimated ||= false
+- won, lost, drawn = record.split("-").map(&:to_i)
+%td.record{ "data-value": "#{won} #{1000 - lost} #{drawn}" } #{record}#{"*" if estimated}

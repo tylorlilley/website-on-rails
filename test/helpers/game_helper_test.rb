@@ -25,16 +25,24 @@ class GamesHelperTest < ActionView::TestCase
   end
 
   test "formated teaser for" do
-    assert_equal formated_teaser_for(@game), "<p>This is an example game description...#{link_to "(view more)", @game}</p>"
+    use_description "%p\n  This is an example game description.\n%p\n  This is another paragraph.\n"
+    assert_equal formated_teaser_for(@game).squish, "<p> This is an example game description... #{link_to "(view more)", @game} </p>"
     assert_equal formated_teaser_for(nil), ""
+    use_description ""
     assert_equal formated_teaser_for(@game), ""
   end
 
   test "formated description for" do
-    assert_equal formated_description_for(@game), "<p>This is an example game "+
-      "description.</p><p>This is another line of the description.</p><p></p><p>Concluding game description.</p>"
+    use_description "This is an example game description.\n\nConcluding game description."
+    assert_equal formated_description_for(@game), "<p>This is an example game description.</p><p></p><p>Concluding game description.</p>"
     assert_equal formated_description_for(nil), ""
+    use_description ""
     assert_equal formated_description_for(@game), ""
+  end
+
+  test "description for" do
+    @game.slug = "mage-battle"
+    assert_equal description_for(@game), Rails.root.join("app/views/games/description/_mage-battle.html.haml").read
   end
 
   test "formated tagline for" do
@@ -45,8 +53,8 @@ class GamesHelperTest < ActionView::TestCase
   end
 
   test "screenshot filename for" do
-    assert_equal screenshot_filename_for(@game, 1), "example_1.png"
-    assert_equal screenshot_filename_for(@game, 2), "example_2.png"
+    assert_equal screenshot_filename_for(@game, 1), "games/example_1.png"
+    assert_equal screenshot_filename_for(@game, 2), "games/example_2.png"
     assert_equal screenshot_filename_for(@game, nil), ""
     assert_equal screenshot_filename_for(nil, 3), ""
     @game.filename = nil
@@ -54,8 +62,10 @@ class GamesHelperTest < ActionView::TestCase
   end
 
   test "download filename for" do
-    assert_equal download_filename_for(@game), "http://tylorlilley.s3.amazonaws.com/games/tylorlilley_#{@game.filename}.zip"
+    assert_equal download_filename_for(@game), "https://tylorlilley.s3.amazonaws.com/games/tylorlilley_#{@game.filename}.zip"
     assert_equal download_filename_for(nil), ""
+    @game.itch = true
+    assert_equal download_filename_for(@game), "https://tylorlilley.itch.io/example"
     @game.filename = nil
     assert_equal download_filename_for(@game), ""
   end
@@ -74,5 +84,10 @@ class GamesHelperTest < ActionView::TestCase
     assert_equal screenshot_height_for(@game), 0
   end
 
+  private
 
+  # Stands in for the game's description file.
+  def use_description(text)
+    define_singleton_method(:description_for) { |_game| text }
+  end
 end

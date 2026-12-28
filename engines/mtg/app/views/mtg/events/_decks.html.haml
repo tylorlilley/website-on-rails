@@ -1,0 +1,14 @@
+.table-responsive
+  %table#decks.table.lined
+    %thead
+      %tr
+        - %w[Player Deck Bye Dropped].each do |heading|
+          %th= heading
+    %tbody
+      - @event.decks.each do |deck|
+        - last_round = @event.last_rounds[deck.id]
+        %tr
+          %td.name= deck.player.name
+          %td= deck.description
+          %td= "Round #{@event.bye_rounds[deck.id]}" if deck.bye?
+          %td= last_round ? "After round #{last_round}" : "Before round 1" if deck.dropped?

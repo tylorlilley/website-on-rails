@@ -1,0 +1,542 @@
+// Place all the styles related to the MTG draft pages here. Those pages include it themselves.
+// It only has what the site's own styles don't cover, and it is all inside of .mtg.
+
+/* the same as in custom.scss */
+$light-shade: #eff0f0;
+$light-accent: #798997;
+$brand: #4c7799;
+$dark-accent: #345468;
+
+$line: #c9d1d6;
+$warning: #b3423a;
+
+.mtg {
+  /* text */
+  .post.content p {
+    text-indent: 0;
+    text-align: center;
+  }
+
+  h2.winner {
+    margin: 0.6em 0 0;
+    color: $brand !important;
+    font-size: 2.1em;
+    font-weight: 500;
+    letter-spacing: -2px;
+  }
+
+  h3 { margin-top: 1.5em; }
+
+  hr {
+    margin: 1.5rem 0 1rem;
+    border-color: $line;
+  }
+
+  sup {
+    top: -0.7em;
+    color: $light-accent;
+    font-size: 0.5em;
+    letter-spacing: normal;
+  }
+
+  .faded { color: #b5bec4; }
+
+  /* messages */
+  #flash .alert {
+    margin: 0 0 1rem;
+    padding: 0.6em 1em;
+    font-size: 0.8em;
+    text-align: center;
+    text-indent: 0;
+  }
+
+  /* below the site's header, wherever the page is scrolled to */
+  #flash.follow {
+    position: sticky;
+    top: 5rem;
+    z-index: 20;
+  }
+
+  dialog {
+    max-width: 32em;
+    padding: 1.2em 1.6em;
+    color: inherit;
+    background-color: $light-shade;
+    border: 1px solid $line;
+    border-radius: 0.5rem;
+
+    &::backdrop { background-color: rgba(0, 0, 0, 0.6); }
+    h3 { margin-top: 0; }
+    p:last-child { margin-bottom: 0; }
+  }
+
+  /* buttons */
+  .btn {
+    width: auto;
+    height: auto;
+    margin: 2px;
+    color: $light-shade;
+    background-color: $brand;
+    font-size: 0.8em;
+
+    .symbol {
+      width: 1.4em;
+      height: 1.4em;
+      margin: -0.2em 0 -0.2em -0.2em;
+      fill: currentColor;
+      vertical-align: -0.2em;
+    }
+  }
+
+  a.btn {
+    color: $light-shade !important;
+    border-bottom: 1px solid transparent !important;
+  }
+
+  .btn.inverted, .btn[aria-pressed="false"] {
+    color: $brand !important;
+    background-color: transparent;
+    border: 1px solid $brand !important;
+  }
+
+  .btn:hover:enabled, a.btn:hover { background-color: $dark-accent; }
+
+  .btn.inverted:hover:enabled, a.btn.inverted:hover {
+    color: $light-shade !important;
+    background-color: $dark-accent;
+  }
+
+  .steps .btn { flex: 0 1 9em; }
+
+  /* fields */
+  label {
+    margin: 0 0.4em;
+    font-size: 0.8em;
+  }
+
+  .form-control {
+    display: inline-block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    padding: 0.2em 0.4em;
+    font-size: 1em;
+  }
+
+  .number { width: 4.5em; }
+
+  /* a box of names and values, or of fields */
+  .facts {
+    margin: 0.8em 0 1em;
+    padding: 0.4em;
+    font-size: 0.8em;
+    border: 1px solid $line;
+    border-radius: 0.25rem;
+
+    /* each line is split evenly, and what doesn't fit on it goes below */
+    > * {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: 0.8em;
+      margin: 0;
+    }
+
+    > * > * {
+      flex: 1 1 0;
+      min-width: fit-content;
+      text-align: center;
+    }
+
+    dt, dd { display: inline; }
+
+    label {
+      margin: 0.2em 0;
+      font-size: 1em;
+      font-weight: bold;
+    }
+
+    input[type="text"] { width: 11em; }
+    #format { width: 9em; }
+  }
+
+  /* filters */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 1em;
+
+    > * {
+      flex: 1 1 0;
+      min-width: 8.5em;
+      margin: 0 0.4em;
+      font-size: 0.8em;
+    }
+
+    > :first-child { flex-grow: 1.4; } /* the seasons have the longest names */
+
+    .form-control {
+      display: block;
+      width: 100%;
+      height: 2.4em;
+    }
+  }
+
+  .filters.options {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 0.4em;
+  }
+
+  .multiselect {
+    position: relative;
+
+    summary {
+      padding-right: 1.4em;
+      overflow: hidden;
+      line-height: 1.9em;
+      list-style: none;
+      text-align: left;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+
+      &::-webkit-details-marker { display: none; }
+
+      &::after {
+        content: "\25BE";
+        position: absolute;
+        top: 0.35em;
+        right: 0.5em;
+      }
+    }
+  }
+
+  .choices {
+    position: absolute;
+    z-index: 10;
+    width: max-content;
+    min-width: 100%;
+    max-width: 30em;
+    max-height: 18em;
+    padding: 0.3em 0;
+    overflow-y: auto;
+    text-align: left;
+    background-color: white;
+    border: 1px solid $line;
+    border-radius: 0.25rem;
+    box-shadow: 0 0.2em 0.6em rgba(0, 0, 0, 0.25);
+
+    label {
+      display: flex;
+      align-items: baseline;
+      margin: 0;
+      padding: 0.4em 0.7em;
+      font-size: 1em;
+      line-height: 1.4;
+      cursor: pointer;
+
+      &:hover { background-color: rgba($dark-accent, 0.12); }
+    }
+
+    input {
+      flex: none;
+      align-self: center;
+      width: 1em;
+      height: 1em;
+      margin: 0 0.5em 0 0;
+    }
+  }
+
+  /* tables */
+  .table {
+    th, td {
+      padding: 0.4rem;
+      vertical-align: middle;
+    }
+  }
+
+  .lined {
+    &, th, td { border: 1px solid $line; }
+    thead { background-color: rgba($dark-accent, 0.16); }
+
+    /* every other row, or every other group of them */
+    tbody:only-of-type tr:nth-child(even), tbody:nth-of-type(even) tr { background-color: rgba($dark-accent, 0.07); }
+  }
+
+  .sortable thead th { padding-bottom: 0.9rem; } /* room for the arrow */
+
+  th button {
+    position: relative;
+    width: auto;
+    height: auto;
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+
+    &:hover { text-decoration: underline; }
+  }
+
+  th[aria-sort] button::after {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    font-size: 0.6em;
+    line-height: 1;
+  }
+
+  th[aria-sort="ascending"] button::after { content: "\25B2"; }
+  th[aria-sort="descending"] button::after { content: "\25BC"; }
+
+  .name a, .record, .w-l-d, .match, td.date, td.last-event, #matchups .btn { white-space: nowrap; }
+  .league-points-per-draft button { white-space: pre; }
+
+  .last-event {
+    /* lines up what comes after it */
+    .date {
+      display: inline-block;
+      min-width: 6em;
+      margin-right: 0.5em;
+      text-align: left;
+    }
+
+    .btn {
+      margin-left: 0;
+      margin-right: 0;
+    }
+
+    .star { position: absolute; }
+  }
+
+  /* room for the star */
+  #matchups .last-event {
+    padding-left: 0.7em;
+    padding-right: 0.7em;
+  }
+
+  .match {
+    display: inline-block;
+    min-width: 9em;
+    text-align: left;
+  }
+
+  .season {
+    h4 {
+      margin: 0;
+      font-size: 1em;
+      font-weight: bold;
+    }
+
+    .dates {
+      margin: 0;
+      font-size: 0.8em;
+      line-height: 1.7;
+    }
+  }
+}
+
+/* the draft tool's own page (one of the filters is called "timer" too) */
+#mtg-draft-tool {
+  #names {
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: center;
+    column-gap: 3em;
+    margin: 0 0 1rem;
+
+    li { padding: 2px !important; }
+
+    .form-control {
+      width: 11em;
+      font-size: 0.8em;
+    }
+  }
+
+  #timer {
+    margin: 1em 0;
+    padding: 0.6em 0;
+    border: 1px solid $line;
+    border-radius: 0.25rem;
+
+    p { margin: 0.2em 0; }
+
+    #clock {
+      margin: 0;
+      color: $brand;
+      font-size: 7em;
+      font-variant-numeric: tabular-nums;
+      font-weight: bold;
+      line-height: 1.1;
+    }
+
+    #timeUp {
+      font-size: 1.6em;
+      font-weight: bold;
+    }
+
+    &.over #clock, #timeUp { color: $warning; }
+  }
+
+  #seatList {
+    label {
+      font-size: 1em;
+      white-space: nowrap;
+    }
+
+    abbr { text-decoration: none; }
+  }
+
+  input[type="checkbox"] {
+    width: 1.2em;
+    height: 1.2em;
+    vertical-align: middle;
+  }
+
+  .score {
+    width: 2.6em;
+    padding-left: 0.2em;
+    padding-right: 0.2em;
+    font-size: 0.8em;
+    text-align: center;
+  }
+}
+
+/* all of the columns only fit a wide window at full size */
+@media (min-width: 992px) {
+  .mtg {
+    .lined { font-size: clamp(0em, 1.31vw, 1em); }
+
+    .sortable#standings {
+      font-size: clamp(0em, 1.22vw, 1em);
+
+      th, td {
+        padding-left: 0.2rem;
+        padding-right: 0.2rem;
+      }
+    }
+
+    /* the fields of a new event fill three even columns, and the second one on a line of two reaches the end */
+    #setup .facts {
+      > div {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 1.2em;
+      }
+
+      > div > :nth-child(2):last-child { grid-column: span 2; }
+
+      > div > div, label {
+        display: flex;
+        align-items: center;
+        column-gap: 0.3em;
+        white-space: nowrap;
+      }
+
+      label { flex: 1; }
+      label + label { flex: none; }
+
+      .form-control {
+        flex: 1;
+        width: 0;
+        height: 2.1em;
+      }
+    }
+  }
+}
+
+/* those columns are too narrow for a name beside its field in a small window, so it goes above */
+@media (min-width: 992px) and (max-width: 1279.98px) {
+  .mtg #setup .facts {
+    > div > div { align-items: stretch; }
+
+    label {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .form-control {
+      flex: none;
+      width: 100%;
+    }
+
+    #maxRounds { align-self: flex-end; }
+  }
+}
+
+/* so that each line of facts still fits, and the names of the filters */
+@media (max-width: 1199.98px) {
+  .mtg {
+    .facts { font-size: 0.75em; }
+    .filters.options { grid-template-columns: repeat(3, 1fr); }
+    .filters.options > :last-child { grid-column: span 2; }
+  }
+}
+
+/* the tables are too small to read with every column in mobile view */
+@media (max-width: 991.98px) {
+  .mtg {
+    /* every line of an event's or player's box has the same three columns. The page has 141px beside the box,
+       and the widest box is 42.5 times its text. */
+    .post.content > .facts {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      column-gap: 1em;
+      font-size: clamp(0em, calc((100vw - 141px) / 42.5), 0.68em);
+
+      > dl { display: contents; }
+
+      > dl > div {
+        min-width: 0;
+        text-wrap: balance;
+      }
+
+      > dl > :only-child { grid-column: 1 / -1; }
+    }
+
+    .table {
+      line-height: 1.7;
+
+      th, td { padding: 0.2em; }
+      .btn { padding: 0.23em 0.47em; }
+      .league-points-per-draft, .game-points, .byes, .drops, .bye-drop, .date { display: none; }
+    }
+
+    /* so that each match and event is one line. A 1v1 match's wins say who won, and the notes say the rest. */
+    span.name, table#events td { white-space: nowrap; }
+    .long { font-size: 0.78em; }
+
+    .one-on-one {
+      th, td { padding: 0.2em 0.1em; }
+      tr > :last-child { display: none; }
+    }
+
+    .notes {
+      white-space: pre-line;
+      &:empty { display: none; }
+    }
+
+    /* so that the round's buttons are one line. The page and the buttons have 235px beside their text,
+       and it is 21.3 times its size. */
+    #roundsHost + p { font-size: clamp(0em, calc((100vw - 235px) / 21.3), 1em); }
+
+    .sortable thead th { padding-bottom: 0.45em; }
+    #matchups { font-size: 0.92em; }
+
+    /* so that the choices are as wide as all of the filters */
+    .filters, .multiselect summary { position: relative; }
+    .multiselect { position: static; }
+
+    .choices {
+      left: 0;
+      right: 0;
+      width: auto;
+      max-width: none;
+    }
+  }
+}

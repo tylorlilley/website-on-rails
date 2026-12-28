@@ -1,0 +1,60 @@
+- title = @live ? "Event in Progress" : admin? ? "Create a New Event" : "MTG Drafts"
+= render layout: "mtg/page", locals: { page: "tool", heading: title } do
+  - if admin?
+    = render "setup"
+  - elsif !@live
+    %p No event is being played right now. When one starts, it shows here.
+
+  #event{ hidden: true }
+    %h2#eventName.winner
+    #timer{ hidden: true }
+      %p
+        %span#timerRound
+        %span#alarmPart
+          \-
+          %button#alarmBtn.btn
+      %p#clock{ role: "timer" }
+      %p#timeUp{ role: "alert", hidden: true } Time!
+      - if admin?
+        %p
+          %button#timerBtn.btn
+          %button#minuteBtn.btn{ "data-icon": "add" } Add a Minute
+          %button#restartBtn.btn.inverted{ "data-icon": "restart" } Restart Timer
+    #nowHost
+    %p#topTabs{ hidden: true }
+      %button#standingsTab.btn Standings
+      %button#seatingTab.btn Draft Seating
+    #standingsHost
+    #seatingHost
+      %h3 Draft Seating
+      #seatList
+      - if admin?
+        %p
+          %button#colorsBtn.btn Save Colors
+          %button#reseatBtn.btn.inverted Reshuffle Seats
+    #roundsHost
+    - if admin?
+      %p
+        %button#resultsBtn.btn Save Results
+        %button#lockBtn.btn Finish Round and Pair Next
+        %button#finishBtn.btn Finish Event
+        %button#reopenBtn.btn.inverted Reopen Last Round
+      %p
+        %button#csvBtn.btn Export CSV
+        %button#discardBtn.btn.inverted Discard Event
+      = render "finish"
+
+-# TAKEN has the number of every saved event, LAST_GROUPS the latest group of each season, and LAST_NAMES the
+-# players to fill in for the next event. They are only for the admin.
+:javascript
+  (function () {
+    "use strict";
+
+    const LIVE = #{script_value @live}, LIVE_URL = "#{mtg_live_path}";
+    const ADMIN = #{admin?};
+    const TAKEN = #{script_value @numbers};
+    const LAST_GROUPS = #{script_value @groups};
+    const LAST_NAMES = #{script_value @names};
+
+    #{scripts "tool/draft", "tool/timer", "tool/submit", "tool/page", admin? ? "tool/admin" : "tool/watch"}
+  })();

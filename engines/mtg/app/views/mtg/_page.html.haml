@@ -1,0 +1,27 @@
+-# What every draft page has in common. `page` is its name, and `heading` is its title too unless it has its own `title`.
+- provide(:title, local_assigns.fetch(:title, heading))
+= stylesheet_link_tag "mtg"
+
+.mtg{ id: "mtg-draft-#{page}" }
+  -# How it went, on the device that submitted something. The draft tool fills it in too. See _admin.js.
+  #flash
+    - if alert
+      %p.alert.alert-danger{ role: "alert" }= alert
+    - elsif notice
+      %p.alert.alert-success{ role: "status" }= notice
+  %section.post.title.mx-auto
+    %h1= heading
+  .post.content
+    = yield
+    - unless page == "sign-in"
+      = form_with url: mtg_sign_in_path, method: :delete, local: true, id: "signOut" do
+        %hr
+        %p
+          - if page == "tool"
+            = link_to "All Standings", mtg_standings_path, class: "btn"
+          - else
+            = link_to "View Current Event", mtg_tool_path, class: "btn"
+          = button_tag "Sign Out", name: nil, class: "btn inverted"
+        = hidden_field_tag :page, request.path
+
+%script= scripts("multiselect", "sort", "fit")

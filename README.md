@@ -74,6 +74,50 @@ If the optional itch flag is not given as true, a zip file formated as "tylorlil
 - tylorlilley_filename_mac.zip
 ```
 
+## Running the MTG draft pages locally
+
+The draft pages (`/mtg/event`, `/mtg/standings` and the rest) ask for one of two passwords, which come from environment variables:
+
+- `MTG_DRAFT_ADMIN` can view everything, and also run, save and import events.
+- `MTG_DRAFT_VIEWER` can only view.
+
+Set both when starting the server, with the passwords to use in the quotes:
+
+```
+MTG_DRAFT_ADMIN='admin password here' MTG_DRAFT_VIEWER='viewer password here' rails s
+```
+
+They are only read when the server starts, so to change one, stop the server with Ctrl+C and start it again. If neither is set, nobody can open the pages.
+
+The production values are stored in environment variables too, with the same names. They are set on Render, in the web service's Environment settings. This repository is public, so never put the real passwords in a file here.
+
+More about these pages is in `engines/mtg/README.md`.
+
+## Copying the live database to a new machine
+
+The local database, `db/development.sqlite3`, isn't in this repository, because it has people's names and addresses in it and the repository is public. A new machine can get it from an export of the live one on Neon.
+
+First install `sqlite3` and PostgreSQL's client programs, which include `pg_dump`. PostgreSQL's version has to be the same as the Neon project's or newer. The steps for each system are on https://www.postgresql.org/download.
+
+Then, on the Neon website, click Connect, turn off Connection pooling and copy the connection string. Put it in the quotes to make the export:
+
+```
+pg_dump --data-only --column-inserts --schema=public --exclude-table=schema_migrations --exclude-table=ar_internal_metadata 'connection string here' > ~/neon.sql
+```
+
+The private `website-on-rails-backups` repository has a weekly copy of the same export. If that is new enough, save its `neon.sql` in your home folder instead, and PostgreSQL isn't needed.
+
+Last, make an empty local database and fill it with the export. If there already is a local database, this replaces everything in it:
+
+```
+rails db:schema:load
+grep -vE '^(SET|SELECT pg_catalog|\\)' ~/neon.sql | sqlite3 -cmd "ATTACH 'db/development.sqlite3' AS public" :memory:
+```
+
+The export has the names and addresses in it too, so keep it out of this folder.
+
+Commits from before December 27, 2026 still have an old local database. Checking one of them out replaces yours, so copy it somewhere else first.
+
 ## Conclusion
 
 That's all, folks!

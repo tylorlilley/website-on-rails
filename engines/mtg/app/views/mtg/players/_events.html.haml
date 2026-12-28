@@ -1,0 +1,16 @@
+.table-responsive
+  %table#events.table.lined.sortable
+    = render "mtg/headings", sorted: "Event", headings: ["Event", "Date", "Set", "Deck", "Place", "W-L-D", "Bye/Drop"]
+    %tbody
+      - @decks.each do |deck|
+        %tr
+          %td= event_button(deck.event)
+          %td.date{ "data-value": deck.event.date }= short_date(deck.event.date)
+          %td{ class: ("long" if deck.event.set_names.length > 32) }= deck.event.set_names
+          %td{ "data-value": deck.description }= deck.description.presence || "--"
+          %td{ "data-value": deck.place } #{deck.place.ordinalize}#{"*" if deck.estimated?("Place")}
+          = render "mtg/record", record: deck.record, estimated: deck.estimated?("Record")
+          %td.bye-drop= safe_join([(faded("BYE") if deck.bye?), (faded("DROPPED") if deck.dropped?)].compact, " ")
+- if @decks.any? { |deck| deck.estimated?("Place") || deck.estimated?("Record") }
+  %p#estimatedDrafts
+    %small * This place or record is an estimate. The lifetime points are exact.

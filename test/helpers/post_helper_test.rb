@@ -25,27 +25,30 @@ class PostsHelperTest < ActionView::TestCase
   end
 
   test "formated intro for" do
-    assert_equal formated_intro_for(@post), "<p>This is an example of a" +
-                          " post's first paragraph. It has two sentances...#{link_to "(view more)", @post}</p>"
+    use_content "%p\n  This is a post's first paragraph. It has <i>two</i> sentences!\n%p\n  This is its second.\n"
+    assert_equal formated_intro_for(@post).squish, "<p> This is a post's first paragraph. It has <i>two</i> sentences... #{link_to "(view more)", @post} </p>"
     assert_equal formated_intro_for(nil), ""
+    use_content ""
     assert_equal formated_intro_for(@post), ""
-    @post = Post.find_by(title: "Embedded Example Title")
-    assert_equal formated_intro_for(@post),
-  "<p>This is an example of a post's first paragraph. It has <i>two</i> sentances...#{link_to "(view more)", @post}</p>"
   end
 
   test "formated body for" do
-    assert_equal formated_body_for(@post),
-"<p>This is an example of a post's first paragraph. It has two sentances!</p>" +
-"<p>This is an example of a post's second paragraph. It is a bit longer. It has three sentences.</p>" +
-"<p>This is a concluding paragraph of a post, and it's only one sentance long.</p>"
+    use_content "This is a post's first paragraph. It has <i>two</i> sentences!\nThis is a concluding <a href=\"example.com\">paragraph</a>."
+    assert_equal formated_body_for(@post), "<p>This is a post's first paragraph. It has <i>two</i> sentences!</p>" +
+      "<p>This is a concluding <a href=\"example.com\">paragraph</a>.</p>"
     assert_equal formated_body_for(nil), ""
-    assert_equal formated_intro_for(@post), ""
-    @post = Post.find_by(title: "Embedded Example Title")
-    assert_equal formated_body_for(@post),
-"<p>This is an example of a post's first paragraph. It has <i>two</i> sentances!</p>" +
-"<p>This is an example of a post's second paragraph. It is a bit longer. It has <b>three</b> sentences.</p>" +
-"<p>This is a concluding paragraph of a <a href=\"example.com\">post</a>, and it's only one sentance long.</p>"
+    use_content ""
+    assert_equal formated_body_for(@post), ""
   end
 
+  test "content for" do
+    assert_equal content_for(@post), Rails.root.join("app/views/posts/content/_2007-03-09-no-title.html.haml").read
+  end
+
+  private
+
+  # Stands in for the post's content file.
+  def use_content(text)
+    define_singleton_method(:content_for) { |_post| text }
+  end
 end

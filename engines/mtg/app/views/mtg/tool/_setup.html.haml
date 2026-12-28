@@ -1,0 +1,39 @@
+-# The form that starts an event. Its options are in the same kind of box as on an event's page.
+-# Some browsers hide a field's list without autocomplete, which is off for the rest of the form.
+%form#setup{ autocomplete: "off", hidden: true }
+  %h3 Event Options
+  .facts
+    %div
+      = labeled "Season", select_tag(:season, options_for_select(1..(@season + 1), @season), class: "form-control")
+      = labeled "Group", number_field_tag(:group, nil, min: 0, required: true, class: "form-control number")
+      = labeled "Game", number_field_tag(:game, nil, min: 0, required: true, class: "form-control number")
+    %div
+      %div
+        = labeled "Players", select_tag(:playerCount, options_for_select(1..8, 8), class: "form-control")
+        = labeled "Full Swiss", check_box_tag(:fullSwiss)
+      %div
+        = labeled "Rounds", number_field_tag(:rounds, 3, min: 1, required: true, class: "form-control number")
+        %span#maxRounds
+      = labeled "Round Timer", number_field_tag(:minutes, 50, min: 0, required: true, class: "form-control number")
+    %div
+      = labeled "Match Type", select_tag(:matchType, options_for_select("1v1" => "1v1", "Multiplayer" => "multiplayer"), class: "form-control")
+      = labeled "Format", text_field_tag(:format, nil, list: "knownSets", autocomplete: "on", class: "form-control")
+      = labeled "Pack Type", select_tag(:packs, options_for_select("Set Cube" => "cube", "Real Packs" => "actual"), class: "form-control")
+    %div
+      = labeled "First Round Pairings", select_tag(:firstMode, options_for_select("Seating" => "seats", "Random" => "random"), class: "form-control")
+      = labeled "Final Round Pairings", select_tag(:finalMode, options_for_select("Standings" => "power", "Random" => "groups"), class: "form-control")
+    %div
+      = labeled "Date", date_field_tag(:date, nil, required: true, class: "form-control")
+      = labeled "Location", text_field_tag(:location, @location.to_s, list: "knownLocations", class: "form-control")
+  %datalist#knownLocations= options_for_select(@locations)
+  %datalist#knownSets= options_for_select(@sets)
+
+  %h3 Players
+  %p Enter each player's first and last name. Draft seats are assigned at random when you start.
+  %ol#names
+    - 1.upto(8) do |number|
+      %li
+        %input.form-control{ type: "text", list: "knownPlayers", autocomplete: "on", "aria-label": "Player #{number}" }
+  %datalist#knownPlayers= options_for_select(@players)
+  %p
+    %button#startBtn.btn Start Event

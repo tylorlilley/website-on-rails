@@ -1,0 +1,441 @@
+diff --git a/app/controllers/static_pages_controller.rb b/app/controllers/static_pages_controller.rb
+index 729624e..199767a 100644
+--- a/app/controllers/static_pages_controller.rb
++++ b/app/controllers/static_pages_controller.rb
+@@ -17,4 +17,8 @@ class StaticPagesController < ApplicationController
+ 
+   def privacy
+   end
++
++  def mtg_draft_tool
++    render 'static_pages/mtg-draft-tool'
++  end
+ end
+diff --git a/app/views/static_pages/mtg-draft-tool.html.erb b/app/views/static_pages/mtg-draft-tool.html.erb
+new file mode 100644
+index 0000000..4094741
+--- /dev/null
++++ b/app/views/static_pages/mtg-draft-tool.html.erb
+@@ -0,0 +1,392 @@
++<% provide(:title, "MTG Draft Tool") %>
++
++<style>
++  /* Only what the site's own styles don't cover, limited to this page. */
++  #mtg-draft-tool p { text-indent: 0; }
++  #mtg-draft-tool h3 { margin-top: 1.5em; margin-bottom: 0.5em; }
++  #mtg-draft-tool ol { display: table; margin: 0 auto 1rem; }
++  #mtg-draft-tool li { padding: 2px !important; }
++  #mtg-draft-tool form p, #mtg-draft-tool #event > p, #roundsHost p, #standingsHost p { text-align: center; }
++  #mtg-draft-tool .form-control { display: inline-block; width: auto; max-width: 100%; height: auto; padding: 0.2em 0.4em; font-size: 0.8em; }
++  #mtg-draft-tool .score { width: 3.5em; text-align: center; }
++  #mtg-draft-tool .table td, #mtg-draft-tool .table th { padding: 0.4rem; vertical-align: middle; }
++  #mtg-draft-tool .btn { width: auto; height: auto; margin: 2px; font-size: 0.8em; color: #eff0f0; background-color: #4c7799; }
++  #mtg-draft-tool .btn:hover:enabled { background-color: #345468; }
++  @media print { .navbar, .footer { display: none; } }
++</style>
++
++<div id="mtg-draft-tool">
++  <section class="post title mx-auto">
++    <h1>MTG Draft Tool</h1>
++  </section>
++  <div class="post content">
++    <form id="setup" autocomplete="off" hidden>
++      <h3>Players</h3>
++      <p>Enter 3 to 8 names. Draft seats are assigned at random when you start.</p>
++      <ol id="names"></ol>
++      <p>
++        <label>Rounds:
++          <select id="rounds" class="form-control"><option>2</option><option selected>3</option></select>
++        </label>
++      </p>
++      <p>
++        <label>Final round pairing:
++          <select id="finalMode" class="form-control">
++            <option value="groups">Same as other rounds (random among equal records)</option>
++            <option value="power">By standings (1st vs 2nd, 3rd vs 4th)</option>
++          </select>
++        </label>
++      </p>
++      <p><button type="submit" class="btn">Start event</button></p>
++      <p id="setupErr" role="alert"></p>
++    </form>
++
++    <div id="event" hidden>
++      <h3>Draft seating</h3>
++      <ol id="seatList"></ol>
++      <p class="d-print-none"><button id="reseatBtn" type="button" class="btn">Reshuffle seats</button></p>
++      <div id="roundsHost"></div>
++      <div id="standingsHost"></div>
++      <p class="d-print-none">
++        <button id="reopenBtn" type="button" class="btn">Reopen last round</button>
++        <button id="printBtn" type="button" class="btn">Print</button>
++        <button id="csvBtn" type="button" class="btn">Export CSV</button>
++        <button id="newBtn" type="button" class="btn">New event</button>
++      </p>
++    </div>
++  </div>
++</div>
++
++<script>
++(function () {
++  "use strict";
++
++  /* ===== Pairing and standings (no page access in this block) ===== */
++
++  const BYE_RESULT = { aw: 2, bw: 0, d: 0 };
++
++  function shuffleArr(a) {
++    a = a.slice();
++    for (let i = a.length - 1; i > 0; i--) {
++      const j = Math.floor(Math.random() * (i + 1));
++      [a[i], a[j]] = [a[j], a[i]];
++    }
++    return a;
++  }
++
++  /* Round 1: across the table (seat 1 vs 5, 2 vs 6, ... with 8 players).
++     Odd count: a random player gets the bye and the rest pair across. */
++  function buildRound1For(ev) {
++    const pairings = [];
++    let circle = ev.seats.slice();
++    if (circle.length % 2 === 1) {
++      const bye = circle[Math.floor(Math.random() * circle.length)];
++      pairings.push({ a: bye, b: null, result: { ...BYE_RESULT } });
++      circle = circle.filter(i => i !== bye);
++    }
++    const half = circle.length / 2;
++    for (let k = 0; k < half; k++) {
++      pairings.push({ a: circle[k], b: circle[k + half], result: null });
++    }
++    return { num: 1, pairings, locked: false, warns: [] };
++  }
++
++  const pairKey = (x, y) => Math.min(x, y) + "-" + Math.max(x, y);
++
++  function historyOf(ev) {
++    const played = {}, byes = ev.players.map(() => 0);
++    ev.roundsData.filter(r => r.locked).forEach(r => r.pairings.forEach(p => {
++      if (p.b === null) byes[p.a]++;
++      else played[pairKey(p.a, p.b)] = (played[pairKey(p.a, p.b)] || 0) + 1;
++    }));
++    return { played, byes };
++  }
++
++  /* MTR Appendix C. A bye is a 2-0 win for the player who has it, and is skipped
++     when averaging that player's opponents. Percentages have a 0.33 minimum. */
++  function standingsOf(ev) {
++    const st = ev.players.map((p, i) => ({
++      idx: i, mp: 0, wins: 0, losses: 0, draws: 0, gp: 0, games: 0, rp: 0, opp: []
++    }));
++    ev.roundsData.filter(r => r.locked).forEach(r => r.pairings.forEach(p => {
++      const A = st[p.a], res = p.result, games = res.aw + res.bw + res.d;
++      A.rp++; A.games += games; A.gp += res.aw * 3 + res.d;
++      if (p.b === null) { A.mp += 3; A.wins++; return; }
++      const B = st[p.b];
++      B.rp++; B.games += games; B.gp += res.bw * 3 + res.d;
++      A.opp.push(p.b); B.opp.push(p.a);
++      if (res.aw > res.bw) { A.mp += 3; A.wins++; B.losses++; }
++      else if (res.bw > res.aw) { B.mp += 3; B.wins++; A.losses++; }
++      else { A.mp++; B.mp++; A.draws++; B.draws++; }
++    }));
++    st.forEach(s => {
++      s.mw = s.rp ? Math.max(s.mp / (3 * s.rp), 0.33) : 0.33;
++      s.gw = s.games ? Math.max(s.gp / (3 * s.games), 0.33) : 0.33;
++    });
++    const avg = (s, f) => s.opp.length ? s.opp.reduce((t, o) => t + st[o][f], 0) / s.opp.length : 0.33;
++    st.forEach(s => { s.omw = avg(s, "mw"); s.ogw = avg(s, "gw"); });
++    return st;
++  }
++
++  function compareStanding(a, b) {
++    for (const f of ["mp", "omw", "gw", "ogw"]) {
++      if (Math.abs(a[f] - b[f]) > 1e-9) return b[f] - a[f];
++    }
++    return 0;
++  }
++
++  /* Standings in order, with a shared place for players tied on everything. */
++  function rankedOf(ev) {
++    const rows = standingsOf(ev).sort(compareStanding);
++    rows.forEach((s, i) => {
++      s.place = i > 0 && compareStanding(rows[i - 1], s) === 0 ? rows[i - 1].place : i + 1;
++    });
++    return rows;
++  }
++
++  /* Every way to pair up `list` (at most 105 for 8 players). With `list` in
++     standings order, the results come out highest-versus-highest first. */
++  function allPairings(list) {
++    if (!list.length) return [[]];
++    const [first, ...rest] = list, out = [];
++    rest.forEach(o => {
++      allPairings(rest.filter(x => x !== o)).forEach(m => out.push([[first, o], ...m]));
++    });
++    return out;
++  }
++
++  function compareCost(x, y) {
++    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i];
++    return 0;
++  }
++
++  /* Rounds 2 and later. Checks every possible pairing and picks the best, in this
++     order: no repeat byes, no rematches, bye to the lowest-ranked player, then
++     either smallest point differences (random among equals) or standings order. */
++  function generateRoundFor(ev, num) {
++    const { played, byes } = historyOf(ev);
++    const power = num === ev.rounds && ev.finalMode === "power";
++    const st = standingsOf(ev);
++    const order = shuffleArr(st).sort(power ? compareStanding : (a, b) => b.mp - a.mp).map(s => s.idx);
++
++    let best = [], bestCost = null;
++    (order.length % 2 ? order : [null]).forEach(bye => {
++      allPairings(order.filter(i => i !== bye)).forEach(matches => {
++        let rematches = 0, spread = 0;
++        matches.forEach(([a, b]) => {
++          rematches += played[pairKey(a, b)] || 0;
++          spread += (st[a].mp - st[b].mp) ** 2;
++        });
++        const cost = [
++          bye === null ? 0 : byes[bye],
++          rematches,
++          bye === null ? 0 : power ? -order.indexOf(bye) : st[bye].mp,
++          power ? 0 : spread
++        ];
++        const c = bestCost ? compareCost(cost, bestCost) : -1;
++        if (c < 0) { best = [{ bye, matches }]; bestCost = cost; }
++        else if (c === 0) best.push({ bye, matches });
++      });
++    });
++    const pick = power ? best[0] : best[Math.floor(Math.random() * best.length)];
++
++    const pairings = pick.matches.map(([a, b]) => ({ a, b, result: null }));
++    if (pick.bye !== null) pairings.push({ a: pick.bye, b: null, result: { ...BYE_RESULT } });
++    const warns = [];
++    if (bestCost[0]) warns.push(ev.players[pick.bye].name + " has a second bye because everyone has already had one.");
++    pick.matches.forEach(([a, b]) => {
++      if (played[pairKey(a, b)]) warns.push(ev.players[a].name + " vs " + ev.players[b].name + " is a rematch that could not be avoided.");
++    });
++    return { num, pairings, warns, locked: false };
++  }
++
++  /* ===== Page ===== */
++  const LS_KEY = "mtg-draft-event-v2";
++  const MAX_PLAYERS = 8;
++  const $ = id => document.getElementById(id);
++  const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
++  let ev = null;
++
++  const nameOf = i => ev.players[i].name;
++
++  /* What is typed in a match's fields: [wins A, wins B, ties], as text. */
++  const entryOf = p => p.entry || (p.result ? [p.result.aw, p.result.bw, p.result.d].map(String) : ["", "", ""]);
++
++  /* Both win fields are required, blank ties mean 0, and at least one game must
++     be recorded. There is no limit on the number of games. */
++  function readEntry(entry) {
++    const [a, b, d] = entry.map(v => v.trim());
++    const whole = v => /^\d+$/.test(v);
++    if ([a, b, d].some(v => v && !whole(v))) return { msg: "Use whole numbers" };
++    if (!a || !b) return { msg: "" };
++    const result = { aw: Number(a), bw: Number(b), d: Number(d || 0) };
++    if (result.aw + result.bw + result.d === 0) return { msg: "Enter at least 1 game" };
++    return { result };
++  }
++  function outcomeText(p) {
++    const r = p.result;
++    if (!r) return readEntry(entryOf(p)).msg;
++    return r.aw > r.bw ? nameOf(p.a) + " wins" : r.bw > r.aw ? nameOf(p.b) + " wins" : "Draw";
++  }
++
++  function save() {
++    try {
++      if (ev) localStorage.setItem(LS_KEY, JSON.stringify(ev));
++      else localStorage.removeItem(LS_KEY);
++    } catch (e) { /* storage blocked: the event still works until the page closes */ }
++  }
++
++  /* ----- setup ----- */
++  let roundsTouched = false;
++  const nameInputs = [];
++  for (let i = 1; i <= MAX_PLAYERS; i++) {
++    const li = document.createElement("li"), inp = document.createElement("input");
++    inp.type = "text";
++    inp.className = "form-control";
++    inp.setAttribute("aria-label", "Player " + i);
++    inp.addEventListener("input", suggestRounds);
++    li.appendChild(inp);
++    $("names").appendChild(li);
++    nameInputs.push(inp);
++  }
++  const enteredNames = () => nameInputs.map(i => i.value.trim()).filter(Boolean);
++  function suggestRounds() {
++    if (!roundsTouched) {
++      const n = enteredNames().length;
++      $("rounds").value = n === 3 || n === 4 ? "2" : "3";
++    }
++  }
++  $("rounds").addEventListener("change", () => { roundsTouched = true; });
++
++  $("setup").addEventListener("submit", e => {
++    e.preventDefault();
++    const names = enteredNames();
++    let err = "";
++    if (names.length < 3) err = "Enter at least 3 players.";
++    else if (new Set(names.map(n => n.toLowerCase())).size !== names.length) err = "Two players have the same name.";
++    $("setupErr").textContent = err;
++    if (err) return;
++    ev = {
++      players: names.map(name => ({ name })),
++      seats: shuffleArr(names.map((_, i) => i)),
++      rounds: Number($("rounds").value),
++      finalMode: $("finalMode").value,
++      roundsData: []
++    };
++    ev.roundsData.push(buildRound1For(ev));
++    save();
++    render();
++  });
++
++  /* ----- event ----- */
++  function render() {
++    $("setup").hidden = !!ev;
++    $("event").hidden = !ev;
++    if (!ev) return;
++    $("seatList").innerHTML = ev.seats.map(i => `<li>${esc(nameOf(i))}</li>`).join("");
++    $("roundsHost").innerHTML = ev.roundsData.map(roundHtml).join("");
++    $("standingsHost").innerHTML = standingsHtml();
++    updateButtons();
++  }
++
++  function roundHtml(rd) {
++    let table = 0;
++    const rows = rd.pairings.map((p, i) => {
++      const a = nameOf(p.a), b = p.b === null ? "(bye)" : nameOf(p.b);
++      const labels = [a + " wins", b + " wins", `Ties, ${a} vs ${b}`];
++      const cells = entryOf(p).map((v, k) => rd.locked || p.b === null ? esc(v || 0) :
++        `<input class="form-control score" type="text" inputmode="numeric" autocomplete="off" data-p="${i}" data-k="${k}" value="${esc(v)}" aria-label="${esc(labels[k])}">`);
++      return `<tr><td>${p.b === null ? "-" : ++table}</td><td>${esc(a)}</td><td>${cells[0]}</td><td>${esc(b)}</td><td>${cells[1]}</td><td>${cells[2]}</td><td id="out${rd.num}-${i}">${esc(outcomeText(p))}</td></tr>`;
++    }).join("");
++    return `<h3>Round ${rd.num} of ${ev.rounds}</h3>` +
++      rd.warns.map(w => `<p>Note: ${esc(w)}</p>`).join("") +
++      `<div class="table-responsive"><table class="table"><tr><th>Table</th><th>Player</th><th>Wins</th><th>Player</th><th>Wins</th><th>Ties</th><th>Result</th></tr>${rows}</table></div>` +
++      (rd.locked ? "" : `<p class="d-print-none"><button id="lockBtn" type="button" class="btn">${rd.num < ev.rounds ? "Finish round and pair next" : "Finish event"}</button></p>`);
++  }
++
++  function standingsHtml() {
++    const done = ev.roundsData.filter(r => r.locked).length;
++    if (!done) return "";
++    const rows = rankedOf(ev), pct = x => (x * 100).toFixed(1);
++    let html = `<h3>${done === ev.rounds ? "Final standings" : "Standings after round " + done}</h3>`;
++    if (done === ev.rounds) {
++      const top = rows.filter(s => s.place === 1).map(s => esc(nameOf(s.idx)));
++      html += `<p><strong>${top.length > 1 ? "Tied for first" : "Winner"}: ${top.join(", ")}</strong></p>`;
++    }
++    return html + `<div class="table-responsive"><table class="table"><tr><th>Place</th><th>Player</th><th>Points</th><th>W-L-D</th><th>OMW%</th><th>GW%</th><th>OGW%</th></tr>` +
++      rows.map(s => `<tr><td>${s.place}</td><td>${esc(nameOf(s.idx))}</td><td>${s.mp}</td><td>${s.wins}-${s.losses}-${s.draws}</td><td>${pct(s.omw)}</td><td>${pct(s.gw)}</td><td>${pct(s.ogw)}</td></tr>`).join("") +
++      `</table></div>`;
++  }
++
++  const openRound = () => ev.roundsData.find(r => !r.locked);
++  function updateButtons() {
++    const rd = openRound(), lock = $("lockBtn");
++    if (lock) lock.disabled = !rd.pairings.every(p => p.result);
++    $("reopenBtn").disabled = !ev.roundsData.some(r => r.locked);
++    $("reseatBtn").hidden = ev.roundsData.length > 1 || ev.roundsData[0].locked ||
++      ev.roundsData[0].pairings.some(p => p.b !== null && entryOf(p).some(Boolean));
++  }
++
++  $("roundsHost").addEventListener("input", e => {
++    const { p: i, k } = e.target.dataset;
++    if (i === undefined) return;
++    const rd = openRound(), p = rd.pairings[i];
++    p.entry = entryOf(p).slice();
++    p.entry[k] = e.target.value;
++    p.result = readEntry(p.entry).result || null;
++    $(`out${rd.num}-${i}`).textContent = outcomeText(p);
++    save();
++    updateButtons();
++  });
++  $("roundsHost").addEventListener("click", e => {
++    if (e.target.id !== "lockBtn") return;
++    const rd = openRound();
++    rd.locked = true;
++    if (rd.num < ev.rounds) ev.roundsData.push(generateRoundFor(ev, rd.num + 1));
++    save();
++    render();
++  });
++  $("reseatBtn").addEventListener("click", () => {
++    ev.seats = shuffleArr(ev.seats);
++    ev.roundsData = [buildRound1For(ev)];
++    save();
++    render();
++  });
++  $("reopenBtn").addEventListener("click", () => {
++    const last = ev.roundsData.filter(r => r.locked).pop();
++    if (last.num < ev.rounds && !confirm(`Reopen round ${last.num}? The round ${last.num + 1} pairings will be discarded and made again.`)) return;
++    last.locked = false;
++    ev.roundsData = ev.roundsData.filter(r => r.num <= last.num);
++    save();
++    render();
++  });
++  $("newBtn").addEventListener("click", () => {
++    if (!confirm("Delete this event and start a new one?")) return;
++    nameInputs.forEach((inp, i) => { inp.value = ev.players[i] ? nameOf(i) : ""; });
++    ev = null;
++    roundsTouched = false;
++    suggestRounds();
++    save();
++    render();
++  });
++  $("printBtn").addEventListener("click", () => window.print());
++  $("csvBtn").addEventListener("click", () => {
++    const rows = [["Place", "Player", "Points", "Wins", "Losses", "Draws", "OMW%", "GW%", "OGW%"]];
++    rankedOf(ev).forEach(s => rows.push([s.place, nameOf(s.idx), s.mp, s.wins, s.losses, s.draws,
++      (s.omw * 100).toFixed(1), (s.gw * 100).toFixed(1), (s.ogw * 100).toFixed(1)]));
++    rows.push([], ["Round", "Player A", "Wins A", "Player B", "Wins B", "Ties", "Result"]);
++    ev.roundsData.forEach(rd => rd.pairings.forEach(p =>
++      rows.push([rd.num, nameOf(p.a), p.result ? p.result.aw : "", p.b === null ? "(bye)" : nameOf(p.b),
++        p.result ? p.result.bw : "", p.result ? p.result.d : "", p.result ? outcomeText(p) : ""])));
++    const csv = "\ufeff" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
++    const a = document.createElement("a");
++    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
++    a.download = "draft-results.csv";
++    a.click();
++  });
++
++  /* ----- load any event in progress ----- */
++  try { ev = JSON.parse(localStorage.getItem(LS_KEY)); } catch (e) { ev = null; }
++  render();
++})();
++</script>
+diff --git a/config/routes.rb b/config/routes.rb
+index 62ec877..4d9300a 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -1,6 +1,7 @@
+ Rails.application.routes.draw do
+   root 'static_pages#home'
+   get '/privacy', to: 'static_pages#privacy'
++  get '/mtg-draft-tool', to: 'static_pages#mtg_draft_tool'
+   get '/help', to: 'static_pages#help'
+   get '/about', to: 'static_pages#about'
+   get '/contact', to: 'static_pages#contact'
+diff --git a/test/controllers/static_pages_controller_test.rb b/test/controllers/static_pages_controller_test.rb
+index 6e68088..3c5061f 100644
+--- a/test/controllers/static_pages_controller_test.rb
++++ b/test/controllers/static_pages_controller_test.rb
+@@ -30,6 +30,13 @@ class StaticPagesControllerTest < ActionDispatch::IntegrationTest
+     assert_select "title", "Follow | #{@base_title}"
+   end
+ 
++  test "should get mtg draft tool" do
++    get '/mtg-draft-tool'
++    assert_response :success
++    assert_select "title", "MTG Draft Tool | #{@base_title}"
++    assert_select "#mtg-draft-tool form#setup"
++  end
++
+   test "should get root" do
+     get root_path
+     assert_response :success

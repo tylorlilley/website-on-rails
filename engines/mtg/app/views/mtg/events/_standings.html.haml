@@ -1,0 +1,24 @@
+.table-responsive
+  %table#standings.table.lined
+    %thead
+      %tr
+        %th Place#{star_for_all @event, "Place"}
+        %th Player
+        %th.record W-L-D#{star_for_all @event, "Record"}
+        %th MP#{star_for_all @event, "Record"}
+        - %w[OMW% GW% OGW% GP].each do |part|
+          %th #{part}#{star_for_all @event, part}
+    %tbody
+      - @event.decks.each do |deck|
+        %tr
+          %td #{deck.place}#{star_for deck, "Place"}
+          %td.name= name_with_drop(link_to(deck.player.name, deck.player), deck.dropped?)
+          %td.record #{deck.record}#{star_for deck, "Record"}
+          %td #{deck.match_points}#{star_for deck, "Record"}
+          %td #{percentage deck.opponents_match_win}#{star_for deck, "OMW%"}
+          %td #{percentage deck.game_win}#{star_for deck, "GW%"}
+          %td #{percentage deck.opponents_game_win}#{star_for deck, "OGW%"}
+          %td #{deck.game_points}#{star_for deck, "GP"}
+- if @event.decks.any?(&:estimated)
+  %p#estimatedStandings
+    %small * Estimated. Everything else in these standings is certain.

@@ -1,0 +1,13 @@
+-# What was chosen for the event, with three to a line
+#options.facts
+  %dl
+    = fact "Event Number", @event.number
+    = fact "Format", @event.set_names.presence
+    = option_facts :packs
+  %dl
+    = fact "Date", short_date(@event.date)
+    = option_facts :location
+    = fact "Players", @event.decks.size
+  %dl= option_facts :rounds, :timer, :swiss
+  %dl= option_facts :type, :first, :pairing
+  %dl= fact "Estimated", @event.estimate

@@ -1,0 +1,8 @@
+-# The headings of a table that is sorted by the one that is clicked. It starts sorted by the one that is `sorted`.
+- lowest_first = ["Rank", "Place", "Name", "Player", "Event", "Set", "Deck", "Bye/Drop"]
+%thead
+  %tr
+    - headings.each do |heading|
+      - direction = lowest_first.include?(heading) ? "ascending" : "descending"
+      %th{ class: heading.parameterize, "aria-sort": (direction if heading == sorted), "data-highest-first": direction == "descending" }
+        %button= heading

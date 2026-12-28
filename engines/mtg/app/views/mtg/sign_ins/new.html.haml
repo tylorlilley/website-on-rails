@@ -1,0 +1,11 @@
+-# Shown in place of any draft page until the device has signed in. See ApplicationController.
+= render layout: "mtg/page", locals: { page: "sign-in", heading: "MTG Drafts" } do
+  - if Mtg.admin_password || Mtg.viewer_password
+    = form_with url: mtg_sign_in_path, local: true, id: "signIn" do
+      %p= label_tag :password, "Enter the name of the discord server to access its events: "
+      %p
+        = password_field_tag :password, nil, required: true, autofocus: true, autocomplete: "current-password", class: "form-control"
+        = button_tag "Sign In", name: nil, class: "btn"
+      = hidden_field_tag :page, request.fullpath
+  - else
+    %p These pages are closed, because no password is set on the server.
