@@ -13,7 +13,7 @@ module Mtg
     }.freeze
 
     # What the filters and an event's page call each of its `options`.
-    OPTIONS = { type: "Match Type", rounds: "Rounds", swiss: "Full Swiss", timer: "Round Timer", first: "First Round Pairings", pairing: "Final Round Pairings", packs: "Pack Type", location: "Location" }.freeze
+    OPTIONS = { type: "Match Type", rounds: "Rounds", swiss: "Full Swiss", timer: "Round Timer", first: "First Pairings", pairing: "Final Pairings", packs: "Pack Type", location: "Location" }.freeze
 
     has_many :event_sets, -> { order(:position) }
     has_many :sets, through: :event_sets

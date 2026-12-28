@@ -29,7 +29,7 @@ module Mtg
 
     # What phones call the facts whose names are too long for them
     PHONE_NAMES = { "Events Attended" => "Attended", "League Points per Event" => "LP per Event", "Total Opponent Match Win %" => "Total OMW%",
-      "Total Opponent Game Win %" => "Total OGW%", "Pack Type" => "Packs", "First Round Pairings" => "First Pairings", "Final Round Pairings" => "Final Pairings" }.freeze
+      "Total Opponent Game Win %" => "Total OGW%", "Pack Type" => "Packs" }.freeze
 
     # Returns a name and its value for a box of them, with a star if it is one of the `estimated` names
     def fact(name, value, estimated = [])

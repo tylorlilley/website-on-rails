@@ -67,8 +67,8 @@ module Mtg
       assert_select "h1", "6.0.1 - Dominaria"
       assert_select "p", "December 31st, 2020"
       assert_equal [["Event Number:", "Format:", "Pack Type:"], ["Date:", "Location:", "Players:"], ["Rounds:", "Round Timer:", "Full Swiss:"],
-        ["Match Type:", "First Round Pairings:", "Final Round Pairings:"], ["Estimated:"]], lines("#options")
-      assert_equal ["Packs:", "First Pairings:", "Final Pairings:"], lines("#options", phone: true).flatten - lines("#options").flatten
+        ["Match Type:", "First Pairings:", "Final Pairings:"], ["Estimated:"]], lines("#options")
+      assert_equal ["Packs:"], lines("#options", phone: true).flatten - lines("#options").flatten
       assert_equal ["6.0.1", "Dominaria", "Real Packs", "Dec 31, 2020", "12 Main St", "5", "2", "50 Minutes", "No", "1v1", "Seating", "Random", "No"], list("#options dd")
       assert_equal ["Place", "Player", "W-L-D", "MP", "OMW%", "GW%", "OGW%", "GP"], list("#standings th")
       assert_match(/\A(Winner|Tied for First): #{list("#standings td.name").first}/, list("h2").sole)

@@ -95,7 +95,6 @@ function limitRounds() {
   const count = playerCount(), max = maxRounds(count), min = Math.min(1, max), multiplayer = isMultiplayer();
   const full = isFullSwiss(), rounds = full ? max : typedRounds ?? (multiplayer || count < 5 ? 2 : 3);
   $("#rounds").attr({ min, max }).prop("disabled", full).val(Math.max(min, Math.min(rounds, max)));
-  $("#maxRounds").text(`(Max ${max})`);
   $("#fullSwiss").parent().prop("hidden", multiplayer);
 }
 $("#rounds").on("input", () => { typedRounds = Number(chosen("rounds")); });

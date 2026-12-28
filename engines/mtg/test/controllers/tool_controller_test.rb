@@ -13,7 +13,7 @@ module Mtg
       assert_response :success
       assert_select "title", full_title("Create a New Event")
       assert_equal [["Season:", "Group:", "Game:"], ["Players:", "Full Swiss:", "Rounds:", "Round Timer:"], ["Match Type:", "Format:", "Pack Type:"],
-        ["First Round Pairings:", "Final Round Pairings:"], ["Date:", "Location:"]], lines("#setup .facts")
+        ["First Pairings:", "Final Pairings:"], ["Date:", "Location:"]], lines("#setup .facts")
       assert_empty Event::OPTIONS.values.map { |name| "#{name}:" } - lines("#setup .facts").flatten # the filters and events call them the same
       assert_equal %w[1 2 3 4 5 6 7], list("#season option")
       assert_equal ["6"], list("#season option[selected]")

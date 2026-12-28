@@ -11,17 +11,15 @@
       %div
         = labeled "Players", select_tag(:playerCount, options_for_select(1..8, 8), class: "form-control")
         = labeled "Full Swiss", check_box_tag(:fullSwiss)
-      %div
-        = labeled "Rounds", number_field_tag(:rounds, 3, min: 1, required: true, class: "form-control number")
-        %span#maxRounds
+      = labeled "Rounds", number_field_tag(:rounds, 3, min: 1, required: true, class: "form-control number")
       = labeled "Round Timer", number_field_tag(:minutes, 50, min: 0, required: true, class: "form-control number")
     %div
       = labeled "Match Type", select_tag(:matchType, options_for_select("1v1" => "1v1", "Multiplayer" => "multiplayer"), class: "form-control")
       = labeled "Format", text_field_tag(:format, nil, list: "knownSets", autocomplete: "on", class: "form-control")
       = labeled "Pack Type", select_tag(:packs, options_for_select("Set Cube" => "cube", "Real Packs" => "actual"), class: "form-control")
-    %div
-      = labeled "First Round Pairings", select_tag(:firstMode, options_for_select("Seating" => "seats", "Random" => "random"), class: "form-control")
-      = labeled "Final Round Pairings", select_tag(:finalMode, options_for_select("Standings" => "power", "Random" => "groups"), class: "form-control")
+    .halves
+      = labeled "First Pairings", select_tag(:firstMode, options_for_select("Seating" => "seats", "Random" => "random"), class: "form-control")
+      = labeled "Final Pairings", select_tag(:finalMode, options_for_select("Standings" => "power", "Random" => "groups"), class: "form-control")
     %div
       = labeled "Date", date_field_tag(:date, nil, required: true, class: "form-control")
       = labeled "Location", text_field_tag(:location, @location.to_s, list: "knownLocations", class: "form-control")

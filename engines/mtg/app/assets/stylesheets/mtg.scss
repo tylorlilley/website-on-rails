@@ -200,7 +200,7 @@ $warning: #b3423a;
     }
   }
 
-  /* the fields of a new event fill three even columns, and the second one on a line of two reaches the end */
+  /* the fields of a new event fill three even columns, or two for the pairings, and the location reaches the end */
   #setup .facts {
     > div {
       display: grid;
@@ -208,7 +208,8 @@ $warning: #b3423a;
       column-gap: 1.2em;
     }
 
-    > div > :nth-child(2):last-child { grid-column: span 2; }
+    > .halves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    > :last-child > :last-child { grid-column: span 2; }
 
     > div > div, label {
       display: flex;
@@ -507,8 +508,6 @@ $warning: #b3423a;
       flex: none;
       width: 100%;
     }
-
-    #maxRounds { align-self: flex-end; }
   }
 }
 
@@ -542,8 +541,8 @@ $warning: #b3423a;
       > dl > :only-child { grid-column: 1 / -1; }
     }
 
-    /* The page has 128px beside the fields of a new event, and they are 33.5 times their text. */
-    #setup .facts { font-size: clamp(0em, calc((100vw - 128px) / 33.5), 0.75em); }
+    /* The page has 128px beside the fields of a new event, and they are 30.6 times their text. */
+    #setup .facts { font-size: clamp(0em, calc((100vw - 128px) / 30.6), 0.75em); }
     #fullSwiss { margin-bottom: 0.45em; } /* level with the field beside it */
 
     .table {
