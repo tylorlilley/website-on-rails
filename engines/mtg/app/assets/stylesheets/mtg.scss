@@ -573,7 +573,7 @@ $warning: #b3423a;
 
     /* so that the round's buttons are one line. The page and the buttons have 235px beside their text,
        and it is 21.3 times its size. */
-    #roundsHost + p { font-size: clamp(0em, calc((100vw - 235px) / 21.3), 1em); }
+    #roundsHost + hr + p { font-size: clamp(0em, calc((100vw - 235px) / 21.3), 1em); }
 
     .sortable thead th { padding-bottom: 0.45em; }
     #matchups { font-size: 0.92em; }
