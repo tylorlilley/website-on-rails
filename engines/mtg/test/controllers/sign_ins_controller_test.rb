@@ -49,36 +49,18 @@ module Mtg
       assert_select "#import"
     end
 
-    test "every page ends with a line, the current event and signing out" do
-      sign_in ADMIN
-      [*pages, "/mtg/import"].each do |page|
-        get page
-        assert_equal ["signOut"], css_select(".mtg > .content > *:last-child").map { |last| last["id"] }, page
-        if page == "/mtg/event" # there it is the only link to the standings, and has no link to itself
-          assert_select "a.btn[href='/mtg/event']", 0
-          assert_equal ["All Standings"], list("a.btn[href='/mtg/standings']")
-          assert_select "#signOut hr + p a.btn[href='/mtg/standings']:first-child"
-        else
-          assert_select "#signOut hr + p a.btn[href='/mtg/event']:first-child", "View Current Event"
+    test "every page ends with a line and the same buttons, without its own" do
+      buttons = { "/mtg/event" => "View Current Event", "/mtg/standings" => "All Standings", "/mtg/import" => "Import Drafts" }
+      { VIEWER => [pages, buttons.except("/mtg/import")], ADMIN => [[*pages, "/mtg/import"], buttons] }.each do |password, (pages, links)|
+        sign_in password
+        pages.each do |page|
+          get page
+          assert_equal ["signOut"], css_select(".mtg > .content > *:last-child").map { |last| last["id"] }, page
+          assert_equal links.except(page).to_a, css_select("#signOut hr + p a.btn").map { |link| [link["href"], link.text] }, page
+          assert_select "#signOut hr + p a + button.btn.inverted[data-confirm^='Sign out']", "Sign Out"
+          assert_select "#signOut input[name=page][value='#{page}']"
         end
-        assert_select "#signOut hr + p a + button.btn.inverted", "Sign Out"
-        assert_select "#signOut input[name=page][value='#{page}']"
       end
-    end
-
-    test "only the admin gets a link to the import page, before signing out" do
-      sign_in VIEWER
-      pages.each do |page|
-        get page
-        assert_select "a[href='/mtg/import']", 0
-      end
-      sign_in ADMIN
-      pages.each do |page|
-        get page
-        assert_select "#signOut p a + a.btn[href='/mtg/import']", "Import Drafts"
-      end
-      get "/mtg/import"
-      assert_select "a[href='/mtg/import']", 0
     end
 
     test "it has to be exactly right" do

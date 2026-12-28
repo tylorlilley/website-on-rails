@@ -1,7 +1,7 @@
 -# Buttons to the event or player before and after this one, which are greyed out when there isn't one.
 - name = record.model_name.human
-%p.steps.d-flex.justify-content-center
-  - { "Previous #{name}" => record.previous, "All Standings" => mtg_standings_path, "Next #{name}" => record.next }.each do |text, page|
+%p.steps.d-flex.justify-content-between
+  - { "Previous #{name}" => record.previous, "Next #{name}" => record.next }.each do |text, page|
     - if page
       = link_to text, page, class: "btn"
     - else

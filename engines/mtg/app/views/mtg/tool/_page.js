@@ -27,8 +27,9 @@ const esc = text => String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 const faded = text => `<span class="faded">[${text.toUpperCase()}]</span>`;
 const nameHtml = i => `<span class="name">${esc(nameOf(i))}</span>`;
 
+/* The icon covers two spaces, so that it grows with the text when a phone enlarges that. */
 function setButton(button, icon, text) {
-  $(button).html(`<svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[icon]}"/></svg> ${esc(text)}`);
+  $(button).html(`<span class="symbol">&emsp;&thinsp;<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[icon]}"/></svg></span> ${esc(text)}`);
 }
 $("[data-icon]").each((_, button) => setButton(button, button.dataset.icon, button.textContent));
 
@@ -170,10 +171,20 @@ $("#topTabs").on("click", ".btn", e => {
 
 /* ----- round timer ----- */
 const limit = () => (ev && ev.minutes) || 0;
+
+/* Firefox on Android can leave a thin line at the edge of what it redraws. There the whole card is
+   redrawn with the clock, by changing its color to one that looks the same, to keep that edge off the timer. */
+const REDRAWS_CARD = /Android.*Firefox/.test(navigator.userAgent);
+function showClock(text) {
+  if ($("#clock").text() === text) return;
+  $("#clock").text(text);
+  if (REDRAWS_CARD) $(".jumbotron").toggleClass("redrawn");
+}
+
 function tick() {
   if (!ev || !openRound()) return;
   const { text, over } = clockOf(timer, limit(), Date.now());
-  if ($("#clock").text() !== text) $("#clock").text(text);
+  showClock(text);
   $("#timer").toggleClass("over", over);
   $("#timeUp").prop("hidden", !over);
 }

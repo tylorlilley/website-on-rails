@@ -13,17 +13,6 @@
     %h1= heading
   .post.content
     = yield
-    - unless page == "sign-in"
-      = form_with url: mtg_sign_in_path, method: :delete, local: true, id: "signOut" do
-        %hr
-        %p
-          - if page == "tool"
-            = link_to "All Standings", mtg_standings_path, class: "btn"
-          - else
-            = link_to "View Current Event", mtg_tool_path, class: "btn"
-          - if admin? && page != "import"
-            = link_to "Import Drafts", mtg_import_path, class: "btn"
-          = button_tag "Sign Out", name: nil, class: "btn inverted"
-        = hidden_field_tag :page, request.path
+    = render "mtg/footer", page: page unless page == "sign-in"
 
 %script= scripts("multiselect", "sort", "fit")

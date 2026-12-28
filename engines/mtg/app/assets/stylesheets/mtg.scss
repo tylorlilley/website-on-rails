@@ -80,11 +80,16 @@ $warning: #b3423a;
     font-size: 0.8em;
 
     .symbol {
-      width: 1.4em;
-      height: 1.4em;
-      margin: -0.2em 0 -0.2em -0.2em;
-      fill: currentColor;
-      vertical-align: -0.2em;
+      position: relative;
+
+      svg {
+        position: absolute;
+        top: -8.5%;
+        right: 0;
+        width: 117%;
+        height: 117%;
+        fill: currentColor;
+      }
     }
   }
 
@@ -106,7 +111,13 @@ $warning: #b3423a;
     background-color: $dark-accent;
   }
 
-  .steps .btn { flex: 0 1 9em; }
+  /* Without this Firefox on Android enlarges the button's text, but not that of the links beside it. */
+  #signOut .btn { width: fit-content; }
+
+  .steps .btn {
+    flex: 0 1 9em;
+    margin: 2px 0;
+  }
 
   /* fields */
   label {
@@ -339,6 +350,9 @@ $warning: #b3423a;
     }
   }
 }
+
+/* looks the same as the card's own color, and is the only style outside of .mtg. See showClock in _page.js. */
+.jumbotron.custom.redrawn { background-color: $light-shade + #000001 !important; }
 
 /* the draft tool's own page (one of the filters is called "timer" too) */
 #mtg-draft-tool {

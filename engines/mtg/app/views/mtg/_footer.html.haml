@@ -1,0 +1,10 @@
+-# The same buttons at the end of every page. `page` is the one they are on, which has no button to itself.
+- links = { "tool" => ["View Current Event", mtg_tool_path], "standings" => ["All Standings", mtg_standings_path] }
+- links["import"] = ["Import Drafts", mtg_import_path] if admin?
+= form_with url: mtg_sign_in_path, method: :delete, local: true, id: "signOut" do
+  %hr
+  %p
+    - links.except(page).each_value do |text, path|
+      = link_to text, path, class: "btn"
+    = button_tag "Sign Out", name: nil, class: "btn inverted", data: { confirm: "Sign out on this device? You will need the password to come back." }
+  = hidden_field_tag :page, request.path

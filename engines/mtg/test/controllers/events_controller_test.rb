@@ -167,7 +167,7 @@ module Mtg
       paths = ["/mtg/standings/6.0.2", "/mtg/standings/6.0.1", "/mtg/standings/6.0.3"]
       [nil, *paths, nil].each_cons(3) do |before, path, after|
         get path
-        assert_equal [["Previous Event", before], ["All Standings", "/mtg/standings"], ["Next Event", after]], steps
+        assert_equal [["Previous Event", before], ["Next Event", after]], steps
       end
       assert_select ".steps .disabled", { count: 1, text: "Next Event" }
     end

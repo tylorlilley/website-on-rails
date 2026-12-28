@@ -194,7 +194,7 @@ module Mtg
       paths = order.map { |name| "/mtg/standings/players/#{Player.find_by!(name: name).to_param}" }
       [nil, *paths, nil].each_cons(3) do |before, path, after|
         get path, params: { season: 6 }
-        assert_equal [["Previous Player", before], ["All Standings", "/mtg/standings"], ["Next Player", after]], steps
+        assert_equal [["Previous Player", before], ["Next Player", after]], steps
       end
     end
 
