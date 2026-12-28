@@ -22,6 +22,7 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_equal formated_intro("%p\n  This is a test intro!\n%p\n  It has two paragraphs.\n", root_path).squish, "<p> This is a test intro... #{link} </p>"
     assert_equal formated_intro("%strong Not a paragraph\n%p\n  This is a test intro.\n", root_path).squish, "<p> This is a test intro... #{link} </p>"
     assert_equal formated_intro("%p\n  This is a test intro.\n", nil).squish, "<p> This is a test intro... #{link_to "(view more)", "#"} </p>"
+    assert formated_intro("%p\n  This is a test intro.\n", root_path).html_safe?
     assert_equal formated_intro("No paragraphs", root_path), ""
     assert_equal formated_intro("\n", root_path), ""
     assert_equal formated_intro("", root_path), ""

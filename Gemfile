@@ -4,7 +4,7 @@ git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 ruby '3.4.13'
 
 gem 'rails',                      '8.1.4.1'
-gem 'haml',                       '5.1.2'
+gem 'haml',                       '7.5.2'
 gem 'bootstrap',                  '= 4.3.1'
 gem 'puma',                       '>= 6.4.3'
 gem 'sass-rails',                 '5.1.0'
@@ -14,12 +14,12 @@ gem "mutex_m"
 
 group :development, :test do
   gem 'sqlite3', '>= 2.1'
-  gem 'byebug',  '12.0', platforms: [:mri, :windows]
+  gem 'byebug',  '13.0', platforms: [:mri, :windows]
 end
 
 group :development do
   gem 'web-console',           '4.3.0'
-  gem 'listen',                '3.7.0'
+  gem 'listen',                '3.10.1'
 end
 
 group :test do
@@ -29,7 +29,7 @@ group :test do
 end
 
 group :production do
-  gem 'pg', '1.5'
+  gem 'pg', '1.7.1'
 end
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem

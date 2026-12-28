@@ -39,10 +39,15 @@ module ApplicationHelper
     appended_link = "... #{link_to "(view more)", link_destination}"
     intro = content.split("%p\n").second[0...-2] + appended_link
     begin
-      Haml::Engine.new( "%p\n"+intro ).render(self)
+      render_haml("%p\n"+intro)
     rescue Haml::SyntaxError
-      Haml::Engine.new("%p\nNo introductory text found"+ appended_link).render(self)
+      render_haml("%p\nNo introductory text found"+ appended_link)
     end
+  end
+
+  # Returns the HTML for a string of Haml
+  def render_haml(text)
+    Haml::Template.new(escape_html: false) { text }.render(self).html_safe
   end
 
   # Returns a block of content formated into a paragraph
