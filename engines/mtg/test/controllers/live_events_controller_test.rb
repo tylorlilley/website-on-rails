@@ -37,6 +37,7 @@ module Mtg
       assert_equal ["Add a Minute", "Restart Timer"], list("#timerBtn ~ button")
       assert_equal ["Restart Timer", "Reshuffle Seats", "Reopen Last Round", "Discard Event", "No"], list("#event .btn.inverted")
       assert_equal ["Save Results", "Finish Round and Pair Next", "Finish Event", "Reopen Last Round"], list("#roundsHost + p .btn")
+      assert_equal ["Export CSV", "Discard Event"], list("#roundsHost + p + hr + p .btn")
       assert_equal ["Are you sure?", "Yes", "No"], list("dialog#finishDialog h3, dialog#finishDialog .btn")
       assert_includes response.body, "12 Main St"
     end

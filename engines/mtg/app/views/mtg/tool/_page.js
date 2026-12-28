@@ -144,8 +144,8 @@ function render() {
   $("#event").prop("hidden", false);
   $("#eventName").text([numberOf(ev), ev.format].filter(Boolean).join(" - "));
   $("#seatList").html(seatsHtml());
-  $("#nowHost").html(now ? roundHtml(now) : "");
-  $("#roundsHost").html(ev.roundsData.filter(rd => rd !== now).map(roundHtml).join(""));
+  $("#nowHost").html(now ? `${roundHtml(now)}<hr>` : "");
+  $("#roundsHost").html(ev.roundsData.filter(rd => rd !== now).map(rd => `<hr>${roundHtml(rd)}`).join(""));
   $("#standingsHost").html(standingsHtml());
   updateTop();
   updateTimer();

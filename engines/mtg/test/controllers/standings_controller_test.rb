@@ -11,8 +11,7 @@ module Mtg
       import(game: 1, date: "2020-01-05", names: NAMES.first(3))
       get mtg_standings_path
       assert_response :success
-      assert_select "h3", "Standings for 2 Included Events"
-      assert_select "h3", "Past Events Included"
+      assert_equal ["Standings for 2 Included Events", "Past Events Included"], list("hr + h3")
       assert_equal ["Rank", "Name", "Drafts Attended", "League Points Per Draft", "League Points", "Match Points", "Game Points", "Byes", "Drops", "Last Played"], list("#standings th button")
       assert_select "#standings th[aria-sort]", { count: 1, text: "Rank" }
       assert_equal NAMES.sort, list("#standings td.name").sort

@@ -9,6 +9,7 @@
   = render "standings"
 
   - @event.rounds.each do |round|
+    %hr
     %h3
       Round #{round.number} of #{@event.rounds.size}
       - if round.estimated
@@ -18,6 +19,7 @@
         = render @event.multiplayer? ? "multiplayer_matches" : "matches", matches: round.matches
 
   - if @event.decks.any? { |deck| deck.description.present? || deck.bye? || deck.dropped? }
+    %hr
     %h3 Decks
     = render "decks"
 

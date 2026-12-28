@@ -25,6 +25,15 @@ run({
     assert.equal(tick(), "All");
   },
 
+  "a season is just its number where its dates don't fit"() {
+    const { tick, summary, boxes } = dropdownOf("5 (Jan 2020 - Mar 2020)");
+    boxes[0].value = "5";
+    Object.assign(summary, { scrollWidth: 200, clientWidth: 100 });
+    assert.equal(tick(0), "5");
+    summary.clientWidth = 200;
+    assert.equal(tick(0), "5 (Jan 2020 - Mar 2020)");
+  },
+
   "its text is right after going back to the page"() {
     const { boxes, outside, text } = dropdownOf("Kaldheim", "Dominaria");
     boxes[0].checked = true;

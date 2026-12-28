@@ -73,7 +73,7 @@ module Mtg
       assert_equal ["Place", "Player", "W-L-D", "MP", "OMW%", "GW%", "OGW%", "GP"], list("#standings th")
       assert_match(/\A(Winner|Tied for First): #{list("#standings td.name").first}/, list("h2").sole)
       assert_equal "Final Standings", list("h2 + #options + h3").sole # the options are between them
-      assert_equal ["Round 1 of 2", "Round 2 of 2"], list("h3").grep(/Round/)
+      assert_equal ["Round 1 of 2", "Round 2 of 2", "Decks"], list("hr + h3")
       assert_select ".round.one-on-one", 2
       assert_equal ["Result", "Result"], list(".one-on-one tr > :last-child").grep(/Result/) # what phones leave out
       assert_select ".round td .faded", "[BYE]", 2

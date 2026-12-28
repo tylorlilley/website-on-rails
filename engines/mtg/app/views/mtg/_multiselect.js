@@ -5,6 +5,8 @@ document.querySelectorAll("details.multiselect").forEach(dropdown => {
   const show = () => {
     const ticked = [...dropdown.querySelectorAll("input:checked")];
     text.textContent = ticked.length > 1 ? `${ticked.length} selected` : ticked.length ? ticked[0].nextElementSibling.textContent : "All";
+    // a season is just its number where its dates don't fit
+    if (ticked.length === 1 && summary.scrollWidth > summary.clientWidth) text.textContent = ticked[0].value;
   };
   dropdown.addEventListener("change", show);
   window.addEventListener("pageshow", show); // the browser's back button can bring ticks back

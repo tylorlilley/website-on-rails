@@ -32,6 +32,12 @@ $warning: #b3423a;
     border-color: $line;
   }
 
+  /* a line is right above the draft seating too, for people watching round 1 */
+  hr + h3, #nowHost:has(hr) + [hidden] ~ #seatingHost h3 { margin-top: 1.5rem; }
+
+  /* Firefox on Android enlarges text that has a line to itself, but these are meant to be small */
+  p:has(> small), .alert, .dates, .facts > dl > :only-child { -moz-text-size-adjust: none; }
+
   sup {
     top: -0.7em;
     color: $light-accent;
@@ -72,7 +78,7 @@ $warning: #b3423a;
 
   /* buttons */
   .btn {
-    width: auto;
+    width: fit-content; /* with auto, Firefox on Android enlarges a button's text, but not that of a link beside it */
     height: auto;
     margin: 2px;
     color: $light-shade;
@@ -119,9 +125,6 @@ $warning: #b3423a;
     color: $light-shade !important;
     background-color: $dark-accent;
   }
-
-  /* Without this Firefox on Android enlarges the button's text, but not that of the links beside it. */
-  #signOut .btn { width: fit-content; }
 
   .steps .btn {
     flex: 0 1 9em;
@@ -574,8 +577,39 @@ $warning: #b3423a;
     .sortable thead th { padding-bottom: 0.45em; }
     #matchups { font-size: 0.92em; }
 
+    /* The filters are even lines of three, with the packs beside the set and the location beside the dates.
+       The page has 126px beside them, and they are 28.8 times their text. */
+    #filters {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: 0.4em;
+
+      > p {
+        grid-column: 1 / -1;
+        margin-top: 0.6em;
+      }
+    }
+
+    .filters, .filters.options { display: contents; }
+
+    .filters {
+      > * {
+        min-width: 0;
+        font-size: clamp(0em, calc((100vw - 126px) / 28.8), 0.8em);
+      }
+
+      > :has(#season), > :has(#set) { order: -4; }
+      > :has(#packs) { order: -3; }
+      > :has([type="date"]) { order: -2; }
+
+      > :has(#location) {
+        grid-column: auto;
+        order: -1;
+      }
+    }
+
     /* so that the choices are as wide as all of the filters */
-    .filters, .multiselect summary { position: relative; }
+    #filters, .multiselect summary { position: relative; }
     .multiselect { position: static; }
 
     .choices {
