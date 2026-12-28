@@ -23,6 +23,8 @@ When this was hosted on heroku, you needed to use "heroku run rails c" to add a 
 
 However, now that we have Neon hosting for the postgres DB, you should be able to simply add a new record through the neon website interface.
 
+The site keeps its posts and games in memory, so that the database can sleep while people read them. That only works while every post and game page in this repository has its record in the database. So add the record soon after a new page is deployed, and it will show up right away. Any other change made on Neon's website shows up within a day, or when the site is restarted or redeployed on Render.
+
 Also, make sure to add a new view in the app/views/posts directory whose filename matches the generated slug. Add any new images or other assets used in the post to their respective app/assets folder. The file name should match the slug, optionally prepended with -1, -2, -3, etc. if there are multiple assets of that type to be used in the post.
 
 ```

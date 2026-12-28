@@ -1,13 +1,13 @@
 class Game < ApplicationRecord
+  extend Remembered
+
+  PAGES = "app/views/games/description"
+
   before_create :set_slug_to_default
 
   def to_param
     return nil unless persisted?
     slug
-  end
-
-  def self.sluggable
-    all.extending(Sluggable::Finder)
   end
 
   private

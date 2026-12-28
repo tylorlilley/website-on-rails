@@ -1,9 +1,9 @@
 class PostsController < ApplicationController
   def show
-    @post = Post.sluggable.find(params[:id])
+    @post = Post.find_remembered(params[:id])
   end
 
   def index
-    @posts = Post.order(date: :desc)
+    @posts = Post.newest_first
   end
 end

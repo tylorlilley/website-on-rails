@@ -1,9 +1,9 @@
 class GamesController < ApplicationController
   def show
-    @game = Game.sluggable.find(params[:id])
+    @game = Game.find_remembered(params[:id])
   end
 
   def index
-    @games = Game.order(date: :desc)
+    @games = Game.newest_first
   end
 end

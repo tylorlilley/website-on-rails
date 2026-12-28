@@ -1,6 +1,6 @@
 class StaticPagesController < ApplicationController
   def home
-    @post = Post.order(date: :desc).first
+    @post = Post.newest_first.first
   end
 
   def help
