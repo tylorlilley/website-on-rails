@@ -4,5 +4,6 @@
   - else
     %p Choose a file made with the Export CSV button of an event in progress. It can hold several drafts, one after another.
     = form_with url: mtg_standings_path, multipart: true, local: true, id: "import" do
-      %p= labeled "File", file_field_tag(:file, accept: ".csv,text/csv", required: true, class: "form-control")
-      %p= button_tag "Import", name: nil, class: "btn"
+      %p
+        = labeled "File", file_field_tag(:file, accept: ".csv,text/csv", required: true, class: "form-control")
+        = button_tag "Import", name: nil, class: "btn"

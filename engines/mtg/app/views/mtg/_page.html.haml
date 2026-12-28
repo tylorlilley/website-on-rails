@@ -21,6 +21,8 @@
             = link_to "All Standings", mtg_standings_path, class: "btn"
           - else
             = link_to "View Current Event", mtg_tool_path, class: "btn"
+          - if admin? && page != "import"
+            = link_to "Import Drafts", mtg_import_path, class: "btn"
           = button_tag "Sign Out", name: nil, class: "btn inverted"
         = hidden_field_tag :page, request.path
 

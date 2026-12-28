@@ -56,6 +56,12 @@ module Mtg
       assert_equal ["4.0.1", "5.0.1", "6.0.2", "6.0.1", "6.0.3", "6.0.4"], list("#matchups .match a").uniq
     end
 
+    test "there is no comma between a location's period and the last one" do
+      ["12 Main St.", "9 Oak Ave.", "3 Elm Ct."].each.with_index(1) { |location, game| import(names: NAMES.first(2), game: game, date: "2020-01-0#{game}", location: location) }
+      get mtg_standings_path
+      assert_select "#events .dates", /; at 12 Main St\., 9 Oak Ave\. and 3 Elm Ct\.\z/
+    end
+
     private
 
     # What is in one of the standings' columns, by player.

@@ -9,7 +9,7 @@
         %tr.season
           %td
             %h4= Mtg::Event.season_title(season)
-            %p.dates #{dates[season].map { |date| short_date(date) }.join(" - ")}#{"; at #{locations[season].to_sentence}" if locations[season]}
+            %p.dates #{dates[season].map { |date| short_date(date) }.join(" - ")}#{"; at #{list_of_places(locations[season])}" if locations[season]}
         %tr
           %td
             - events.each do |event|

@@ -66,6 +66,21 @@ module Mtg
       end
     end
 
+    test "only the admin gets a link to the import page, before signing out" do
+      sign_in VIEWER
+      pages.each do |page|
+        get page
+        assert_select "a[href='/mtg/import']", 0
+      end
+      sign_in ADMIN
+      pages.each do |page|
+        get page
+        assert_select "#signOut p a + a.btn[href='/mtg/import']", "Import Drafts"
+      end
+      get "/mtg/import"
+      assert_select "a[href='/mtg/import']", 0
+    end
+
     test "it has to be exactly right" do
       ["some-server", "Some-server ", " Some-server", "Some server", "Some-serve", "", "Example"].each do |password|
         sign_in password

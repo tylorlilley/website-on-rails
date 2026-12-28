@@ -47,7 +47,8 @@ module Mtg
     test "imports a file with several drafts" do
       sign_in ADMIN
       get mtg_import_path
-      assert_select "#import input[type=file]"
+      assert_select "#import p label input[type=file]"
+      assert_select "#import p label + button", "Import"
       send_file(draft_csv + "\r\n\r\n" + draft_csv(game: 2))
       assert_redirected_to "/mtg/standings"
       follow_redirect!
