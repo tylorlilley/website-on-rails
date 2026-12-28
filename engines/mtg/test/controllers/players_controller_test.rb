@@ -25,9 +25,8 @@ module Mtg
       assert_equal ["Mar 1, 2020", "Mar 1, 2020 6.0.1"], [totals["Last Played"], row.last]
       assert_select "#standings a", 0
       assert_equal "UR", totals["Favorite Colors"] # from the only deck that has any
-      assert_equal ["Standings for All Events"], list("hr + h3")
+      assert_equal ["Standings for All Events", "Attended 2 Events", "Matches Against Each Player"], list("hr + h3")
       assert_select "hr + .steps", 1
-      assert_select "h3", "Attended 2 Events"
       assert_equal ["Event", "Date", "Set", "Deck", "Place", "W-L-D", "Bye/Drop"], list("#events th button")
       deck = Player.find_by!(name: name).decks.last
       first, last = rows("#events tbody tr")

@@ -5,9 +5,11 @@
     %h3 Standings for #{@events.size == Mtg::Event.count ? "All Events" : pluralize(@events.size, "Included Event")}
     = render "totals"
 
+    %hr
     %h3 Attended #{pluralize(@total.drafts, "Event")}
     = render "events"
 
+    %hr
     %h3 Matches Against Each Player
     = render "matchups"
   - else

@@ -36,9 +36,10 @@ $warning: #b3423a;
   hr + h3, #nowHost:has(hr) + [hidden] ~ #seatingHost h3 { margin-top: 1.5rem; }
 
   /* Firefox on Android enlarges text that has a line to itself, but these are meant to be small */
-  p:has(> small), .alert, .dates, .facts > dl > :only-child { -moz-text-size-adjust: none; }
+  p:has(> small), sup, .alert, .dates, .facts > dl > :only-child { -moz-text-size-adjust: none; }
 
   sup {
+    display: inline-block; /* so that phones can leave it small beside a heading that they enlarge */
     top: -0.7em;
     color: $light-accent;
     font-size: 0.5em;
