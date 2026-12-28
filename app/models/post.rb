@@ -10,13 +10,12 @@ class Post < ApplicationRecord
     slug
   end
 
-  # When several share the date, previous and next both give the one that was added first.
   def previous
-    Post.newest_first.select { |post| post.date < date }.max_by { |post| [post.date, -post.id] }
+    Post.newest_first.find { |post| ([post.date, post.id] <=> [date, id]) == -1 }
   end
 
   def next
-    Post.newest_first.select { |post| post.date > date }.min_by { |post| [post.date, post.id] }
+    Post.newest_first.reverse.find { |post| ([post.date, post.id] <=> [date, id]) == 1 }
   end
 
   private

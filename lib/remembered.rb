@@ -1,12 +1,13 @@
 # Keeps every post or game in the server's memory, so that the database can sleep while people read the site.
 # Neon counts the time it is awake, and each query keeps it awake for at least 5 more minutes.
 module Remembered
-  # Returns all of them that have a date, newest first. One that is added on the Neon website shows up right
-  # away. Any other change made there shows up within a day, or when the site restarts.
+  # Returns all of them that have a date, newest first. Those from the same day go by when they were added.
+  # One that is added on the Neon website shows up right away. Any other change made there shows up within a day,
+  # or when the site restarts.
   def newest_first
     records = Rails.cache.read(table_name)
     return records if records && complete?(records)
-    where.not(date: nil).order(date: :desc).to_a.tap { |all| Rails.cache.write(table_name, all, expires_in: 1.day) }
+    where.not(date: nil).order(date: :desc, id: :desc).to_a.tap { |all| Rails.cache.write(table_name, all, expires_in: 1.day) }
   end
 
   # Finds one by the slug or the id in its address.

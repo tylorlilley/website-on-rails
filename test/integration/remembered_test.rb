@@ -7,7 +7,7 @@ class RememberedTest < ActionDispatch::IntegrationTest
   # the way they are on the Neon website.
   def setup
     @cache, Rails.cache = Rails.cache, ActiveSupport::Cache::MemoryStore.new(coder: nil)
-    @newest, *others = slugs_in(Post::PAGES).sort.reverse
+    *others, @newest = slugs_in(Post::PAGES).sort
     others.each { |slug| add_post(slug) unless Post.exists?(slug: slug) }
     add_post(@newest)
     slugs_in(Game::PAGES).each { |slug| Game.insert!({ slug: slug, name: slug, date: "2015-01-01" }) }
@@ -65,12 +65,17 @@ class RememberedTest < ActionDispatch::IntegrationTest
     assert_raises(ActiveRecord::RecordNotFound) { Post.find_remembered("0") }
   end
 
-  test "previous and next should be the ones the database gives" do
-    Post.all.each do |post|
-      before = Post.where("date < ?", post.date).order(date: :desc).limit(1).first
-      after = Post.where("date > ?", post.date).order(date: :asc).limit(1).first
-      assert_equal [before, after], [post.previous, post.next]
-    end
+  test "previous and next should go through every post" do
+    posts = Post.order(:date, :id).to_a
+    assert_equal [nil, *posts[0..-2]], posts.map(&:previous)
+    assert_equal [*posts[1..], nil], posts.map(&:next)
+  end
+
+  test "posts from the same day should go by when they were added" do
+    older = Post.find_by(slug: "2010-05-03-game-update-version-1-6")
+    newer = Post.find_by(slug: "2010-05-03-new-version-1-7")
+    assert_equal [older, newer], [newer.previous, older.next]
+    assert_equal [newer, older], Post.newest_first.select { |post| post.date == older.date }
   end
 
   private
