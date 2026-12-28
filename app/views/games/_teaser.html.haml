@@ -5,7 +5,7 @@
     .game-listing{ class: (pull_left ? "image-left" : "image-right") }
       .section-image
         = render(partial: 'screenshot', locals: { num: 1, size: 1, inverse: true,
-          caption: formated_tagline_for(game), classes: "#{pull_left ? "float-left" : "float-right"}" })
+          caption: formated_tagline_for(game), classes: "#{pull_left ? "float-start" : "float-end"}" })
       .section-text
         %h3
           = link_to game.name, game

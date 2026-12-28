@@ -4,7 +4,7 @@
       .card.text-center
         .card-header
           = link_to "/randomizers/tiny_towns/randomize_all", style: 'border-bottom: 0px !important;' do
-            .btn.btn-block.btn-light.btn-main Randomize Everything!
+            .btn.d-block.w-100.btn-light.btn-main Randomize Everything!
             .icon.icon-left
               = svg 'loop-circular', width: 60, height: 60
             .icon.icon-right
@@ -13,7 +13,7 @@
           Included Expansions
         .list-group.list-group-flush
           .list-group-item{ style: "padding: 0px" }
-            .btn-group.btn-group-toggle.d-flex.btn-group-justified{ "data-toggle": "buttons", id: "expansions", role: "group"}
+            .btn-group.d-flex.btn-group-justified{ id: "expansions", role: "group"}
               = render partial: "randomizers/tiny_towns/expansion_toggle", locals: { expansion_label: "Base Game" }
               = render partial: "randomizers/tiny_towns/expansion_toggle", locals: { expansion_label: "Fortune" }
               -# = render partial: "randomizers/tiny_towns/expansion_toggle", locals: { expansion_label: "Villagers" }
@@ -21,7 +21,7 @@
           Included Promos
         .list-group.list-group-flush
           .list-group-item{ style: "padding: 0px" }
-            .btn-group.btn-group-toggle.d-flex.btn-group-justified{ "data-toggle": "buttons", id: "expansions", role: "group"}
+            .btn-group.d-flex.btn-group-justified{ id: "expansions", role: "group"}
               = render partial: "randomizers/tiny_towns/expansion_toggle", locals: { expansion_label: "FLGS and Larkstone" }
               = render partial: "randomizers/tiny_towns/expansion_toggle", locals: { expansion_label: "Dead Reckoning" }
 
@@ -35,7 +35,7 @@
           = link_to "/randomizers/tiny_towns/randomize_all_players" do
             .icon.icon-right{ alt: "Randomize all Players" }
               = svg 'loop-circular'
-        .btn-group.btn-group-toggle.d-flex.btn-group-justified{ "data-toggle": "buttons", id: "player-count", role: "group"}
+        .btn-group.d-flex.btn-group-justified{ id: "player-count", role: "group"}
           = render partial: "randomizers/tiny_towns/player_toggle", locals: { player: 1 }
           = render partial: "randomizers/tiny_towns/player_toggle", locals: { player: 2 }
           = render partial: "randomizers/tiny_towns/player_toggle", locals: { player: 3 }

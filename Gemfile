@@ -5,12 +5,11 @@ ruby '3.4.13'
 
 gem 'rails',                      '8.1.4.1'
 gem 'haml',                       '7.5.2'
-gem 'bootstrap',                  '= 4.3.1'
+gem 'bootstrap',                  '5.3.8'
 gem 'puma',                       '>= 6.4.3'
-gem 'sass-rails',                 '5.1.0'
+gem 'dartsass-sprockets',         '3.2.1'
 gem 'concurrent-ruby',            '>= 1.3.7'
-gem "json",                       '~> 2.21'
-gem "mutex_m"
+gem "json",                       '~> 3.3'
 
 group :development, :test do
   gem 'sqlite3', '>= 2.1'
@@ -24,8 +23,8 @@ end
 
 group :test do
   gem 'rails-controller-testing', '1.0.5'
-  gem 'minitest',                 '5.11.3'
-  gem 'minitest-reporters',       '1.3.8'
+  gem 'minitest',                 '6.1.0'
+  gem 'minitest-reporters',       '1.8.0'
 end
 
 group :production do

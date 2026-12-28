@@ -12,7 +12,7 @@
       .container
         .row
           - if archived
-            .col.text-left
+            .col.text-start
               - if @post.previous
                 = link_to("<-- Previous Post", @post.previous)
           .col
@@ -20,6 +20,6 @@
               View other updates
               = link_to("here", posts_path) + "."
           - if archived
-            .col.text-right
+            .col.text-end
               - if @post.next
                 = link_to("Next Post -->", @post.next)

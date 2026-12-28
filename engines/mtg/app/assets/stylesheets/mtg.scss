@@ -79,6 +79,15 @@ $warning: #b3423a;
     background-color: $brand;
     font-size: 0.8em;
 
+    /* what Bootstrap uses while it is pressed or disabled */
+    --bs-btn-active-color: #{$light-shade};
+    --bs-btn-active-bg: #{$dark-accent};
+    --bs-btn-active-border-color: transparent;
+    --bs-btn-disabled-border-color: transparent;
+
+    &:focus { box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25); }
+    &:disabled:not(.inverted) { --bs-btn-active-bg: #{$brand}; }
+
     .symbol {
       position: relative;
 
@@ -132,9 +141,32 @@ $warning: #b3423a;
     height: auto;
     padding: 0.2em 0.4em;
     font-size: 1em;
+    appearance: revert;
+
+    /* the browser's own file button and date, instead of Bootstrap's */
+    &[type="file"]:not(:disabled):not([readonly]) {
+      cursor: revert;
+
+      &::file-selector-button { all: revert; }
+      &::-webkit-file-upload-button {
+        font: inherit;
+        appearance: button;
+      }
+    }
+
+    &::-webkit-datetime-edit,
+    &::-webkit-datetime-edit-fields-wrapper,
+    &::-webkit-datetime-edit-text,
+    &::-webkit-datetime-edit-month-field,
+    &::-webkit-datetime-edit-day-field,
+    &::-webkit-datetime-edit-year-field { all: revert; }
+    &::-webkit-date-and-time-value { all: revert; }
   }
 
   .number { width: 4.5em; }
+
+  /* the arrow of a field with suggestions, which Bootstrap hides */
+  #setup [list]::-webkit-calendar-picker-indicator { display: list-item !important; }
 
   /* a box of names and values, or of fields */
   .facts {
@@ -352,7 +384,7 @@ $warning: #b3423a;
 }
 
 /* looks the same as the card's own color, and is the only style outside of .mtg. See showClock in _page.js. */
-.jumbotron.custom.redrawn { background-color: $light-shade + #000001 !important; }
+.jumbotron.custom.redrawn { background-color: #eff0f1 !important; }
 
 /* the draft tool's own page (one of the filters is called "timer" too) */
 #mtg-draft-tool {

@@ -1,8 +1,6 @@
 // Place all the styles related to the TinyTownsRandomizer controller here.
 // They will automatically be included in application.css.
 // You can use Sass (SCSS) here: http://sass-lang.com/
-@import "bootstrap";
-
 $tiny-towns-blue:     #4c9ba2;
 $tiny-towns-orange:   #e18c3d;
 $tiny-towns-red:      #dc4032;
@@ -21,6 +19,39 @@ $tiny-towns-purple:   #b44c95;
   vertical-align: middle;
   position: relative;
   .text { font-size: 0.85em; }
+}
+
+/* the lines between the buildings, as they were in Bootstrap 4 */
+.card > .list-group {
+  border: 0;
+  &:last-child { border-radius: 0.25rem; }
+  &.list-group-flush:last-child { border-radius: 0 0 0.25rem 0.25rem; }
+
+  > .list-group-item {
+    margin-bottom: -1px;
+    + .list-group-item { border-top-width: 1px; }
+    &:first-child { border-top: 0; }
+    &:last-child { margin-bottom: 0; }
+  }
+
+  &.list-group-flush:not(:last-child) > .list-group-item:last-child {
+    margin-bottom: -1px;
+    border-bottom-width: 1px;
+  }
+}
+
+.btn-light {
+  cursor: default;
+  --bs-btn-hover-bg: #e2e6ea;
+  --bs-btn-hover-border-color: #dae0e5;
+  --bs-btn-active-bg: #dae0e5;
+  --bs-btn-active-border-color: #d3d9df;
+
+  &:focus-within { box-shadow: 0 0 0 0.2rem rgba(216, 217, 219, 0.5); }
+  &:focus-visible:not(:hover):not(:active):not(.active) {
+    background-color: #f8f9fa;
+    border-color: #f8f9fa;
+  }
 }
 
 .icon {

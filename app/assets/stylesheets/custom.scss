@@ -1,4 +1,47 @@
-@import "bootstrap";
+/* Bootstrap 4's sizes and colors, which the rest of the site's styles are made to go with */
+@use "bootstrap" with (
+  $enable-rfs: false,
+  $enable-smooth-scroll: false,
+  $enable-dark-mode: false,
+  $grid-breakpoints: (xs: 0, sm: 576px, md: 768px, lg: 992px, xl: 1200px),
+  $container-max-widths: (sm: 540px, md: 720px, lg: 960px, xl: 1140px),
+  $grid-gutter-width: 30px,
+  $blue: #007bff,
+  $green: #28a745,
+  $color-contrast-dark: #212529,
+  $link-decoration: none,
+  $link-hover-decoration: underline,
+  $small-font-size: 80%,
+  $border-radius: 0.25rem,
+  $hr-border-color: rgba(black, 0.1),
+  $hr-opacity: 1,
+  $table-color: currentcolor,
+  $table-bg: transparent,
+  $table-cell-padding-y: 0.75rem,
+  $table-cell-padding-x: 0.75rem,
+  $focus-ring-width: 0.2rem,
+  $input-color: #495057,
+  $input-border-color: #ced4da,
+  $nav-link-focus-box-shadow: none,
+  $nav-link-transition: none,
+  $navbar-padding-x: 1rem,
+  $navbar-dark-color: rgba(white, 0.5),
+  $success-text-emphasis: #155724,
+  $success-bg-subtle: #d4edda,
+  $success-border-subtle: #c3e6cb,
+  $danger-text-emphasis: #721c24,
+  $danger-bg-subtle: #f8d7da,
+  $danger-border-subtle: #f5c6cb,
+  $alert-padding-y: 0.75rem,
+  $alert-padding-x: 1.25rem,
+  $card-border-color: rgba(black, 0.125),
+  $card-cap-bg: rgba(black, 0.03),
+  $card-cap-padding-y: 0.75rem,
+  $card-cap-padding-x: 1.25rem,
+  $list-group-border-color: rgba(black, 0.125),
+  $list-group-item-padding-y: 0.75rem,
+  $list-group-item-padding-x: 1.25rem
+);
 
 @import url(https://fonts.googleapis.com/css?family=Lato:400,300,700);
 @import url(https://fonts.googleapis.com/css?family=Droid+Sans:400,300,700);
@@ -9,20 +52,66 @@
 $light-shade: #eff0f0;
 $light-accent-old: #8ea1b2;
 $light-accent: #798997;
+$light-accent-hover: #a4afb8;
 $brand: #4c7799;
+$brand-hover: #769dbb;
 $dark-accent: #345468;
 $dark-shade: #191a1f;
 $faded: #bacad8;
 
 $gray-medium-light: #eaeaea;
-$gray-bg-checker-front: lighten($dark-shade, 4%);
-$gray-bg-checker-back: lighten($dark-shade, 0%);
+$gray-bg-checker-front: #22232a;
+$gray-bg-checker-back: $dark-shade;
 $checker-size: 32px;
 
 /* universal */
 html {
   font-size: 14px;
 }
+
+ol,
+ul {
+  padding-left: 40px;
+}
+
+/* what is in a row without being a column is only as wide as it needs to be */
+.row > section,
+.row > img,
+.row > .col-xs-12 {
+  flex-shrink: 1;
+  width: auto;
+  max-width: none;
+  padding: 0;
+}
+
+/* the lines of a table are above its rows, and thicker below its headings and between its groups */
+.table {
+  > :not(caption) > * > * { border-width: 1px 0 0; }
+
+  > thead > tr > th {
+    vertical-align: bottom;
+    border-bottom-width: 2px;
+  }
+
+  > tbody + tbody { border-top: 2px solid #dee2e6; }
+}
+
+/* outlines, which a button also has after it is clicked */
+button:focus:not(.btn) {
+  outline: 1px dotted;
+  outline: 5px auto -webkit-focus-ring-color;
+  box-shadow: none;
+}
+
+.nav-link:focus-visible {
+  outline: revert;
+}
+
+/* Safari only knows this with its prefix */
+.btn { -webkit-user-select: none; }
+
+/* a disabled button keeps a click from reaching what is behind it */
+button.btn:disabled { pointer-events: auto; }
 
 body {
   font-family: "Droid Sans" !important;
@@ -50,7 +139,7 @@ body {
   background-size: $checker-size $checker-size;
   background-position:
     0 0,
-    $checker-size / 2 $checker-size / 2;
+    $checker-size * 0.5 $checker-size * 0.5;
   background-repeat: repeat;
 }
 
@@ -103,6 +192,7 @@ body {
       flex-wrap: wrap;
       justify-content: center;
       gap: 1vw;
+      padding: 0 15px;
     }
   }
   .table {
@@ -152,7 +242,7 @@ body {
     border-bottom: 1px dashed $brand !important;
     text-decoration: none;
     &:hover {
-      color: lighten($brand, 15%);
+      color: $brand-hover;
       border-bottom: 1px dashed $brand !important;
       text-decoration: none;
     }
@@ -208,7 +298,7 @@ textarea {
     text-transform: uppercase;
     margin: 0px 10px 0px 10px;
     &:hover {
-      color: lighten($light-accent, 15%) !important;
+      color: $light-accent-hover !important;
       text-decoration: underline;
     }
   }
@@ -240,7 +330,7 @@ footer {
     color: $brand;
     text-decoration: none;
     &:hover {
-      color: lighten($brand, 15%);
+      color: $brand-hover;
       text-decoration: underline;
     }
   }
@@ -303,11 +393,11 @@ footer {
 
 /* follow me page */
 
-.container .row .text-left {
+.container .row .text-start {
   text-align: center;
 }
 
-.container .row .text-left ul {
+.container .row .text-start ul {
   text-align: left;
   display: inline-block;
 }
